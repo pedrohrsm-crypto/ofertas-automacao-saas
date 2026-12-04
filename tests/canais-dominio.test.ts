@@ -16,9 +16,21 @@ describe('mascararDestino', () => {
     ['@perfil_demo', '@per***emo'],
     ['pagina_demo', 'pag***emo'],
     ['@abc', '@a***'],
+    ['@abcdefg', '@ab***fg'],
+    ['abcdefghi', 'ab***hi'],
+    ['@abcdefghi', '@ab***hi'],
+    ['abcdefghij', 'abc***hij'],
     ['-1001234567890', '-10012****7890'],
   ])('%s → %s', (destino, mascarado) => {
     expect(mascararDestino(destino)).toBe(mascarado)
+  })
+
+  it('corpo com menos de 10 caracteres mostra no máximo 2 em cada ponta', () => {
+    for (const corpo of ['abcdefg', 'abcdefgh', 'abcdefghi']) {
+      const m = mascararDestino(corpo)
+      expect(m.match(/^[^*]*/)![0].length).toBeLessThanOrEqual(2)
+      expect(m.match(/[^*]*$/)![0].length).toBeLessThanOrEqual(2)
+    }
   })
 
   it('nunca devolve o destino inteiro', () => {

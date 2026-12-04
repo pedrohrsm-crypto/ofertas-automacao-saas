@@ -21,6 +21,8 @@ import { bancoDeTeste } from './apoio'
 
 const AGORA = new Date('2026-12-04T12:00:00.000Z')
 const LINK = 'https://loja.example.com/oferta/novo?afiliado=demo'
+// A regra do limite mora em `textoComLink`: os dois pontos do serviço dão a mesma mensagem.
+const MENSAGEM_TEXTO_LONGO = 'Com o link de afiliado da oferta, o texto passa de 2000 caracteres. Encurte o texto.'
 
 const DADOS: DadosOferta = {
   titulo: 'Teclado mecânico',
@@ -103,7 +105,7 @@ describe('serviço de ofertas: escrita', () => {
     const salvo = salvarTexto(banco, demoId, oferta.id, `${'a'.repeat(1990 - LINK.length)} ${LINK}`, 'simulado')
     expect(salvo.textoGerado!.length).toBeLessThanOrEqual(2000)
     const novoLink = `https://loja.example.com/${'x'.repeat(300)}`
-    expect(() => atualizarOferta(banco, demoId, oferta.id, { ...DADOS, titulo: 'Mudou', linkAfiliado: novoLink })).toThrow(/passa de 2000/)
+    expect(() => atualizarOferta(banco, demoId, oferta.id, { ...DADOS, titulo: 'Mudou', linkAfiliado: novoLink })).toThrow(MENSAGEM_TEXTO_LONGO)
     expect(obterOferta(banco, demoId, oferta.id)).toMatchObject({ titulo: 'Teclado mecânico', linkAfiliado: LINK, textoGerado: salvo.textoGerado })
   })
 
@@ -174,7 +176,7 @@ describe('serviço de ofertas: texto com IA', () => {
 
   it('recusa salvar quando o link anexado faz o texto passar de 2000 caracteres, sem gravar nada', () => {
     const oferta = criarOferta(banco, demoId, DADOS, AGORA)
-    expect(() => salvarTexto(banco, demoId, oferta.id, 'a'.repeat(1990), 'simulado')).toThrow(/passa de 2000/)
+    expect(() => salvarTexto(banco, demoId, oferta.id, 'a'.repeat(1990), 'simulado')).toThrow(MENSAGEM_TEXTO_LONGO)
     expect(obterOferta(banco, demoId, oferta.id)?.textoGerado).toBeNull()
   })
 
