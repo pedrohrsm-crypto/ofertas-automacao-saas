@@ -63,8 +63,3 @@ export function env(): Env {
   })
   return envEmCache
 }
-
-/** O selo "Modo demonstração" aparece quando a IA ou os canais estão simulados. */
-export function emModoDemonstracao(e: Pick<Env, 'AI_PROVIDER' | 'CANAIS_MODO'>): boolean {
-  return e.AI_PROVIDER === 'simulado' || e.CANAIS_MODO === 'simulado'
-}
