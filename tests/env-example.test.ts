@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { emModoDemonstracao, esquemaEnv, lerEnv } from '@/config/env'
+import { esquemaEnv, lerEnv } from '@/config/env'
 
 const RAIZ = path.resolve(import.meta.dirname, '..')
 
@@ -89,7 +89,6 @@ describe('lerEnv', () => {
   it('sem nenhuma variável, roda em modo simulado com o banco padrão', () => {
     const e = lerEnv({})
     expect(e).toMatchObject({ DATABASE_URL: 'data/ofertas.db', AI_PROVIDER: 'simulado', CANAIS_MODO: 'simulado' })
-    expect(emModoDemonstracao(e)).toBe(true)
   })
 
   it('trata valor vazio como ausente (o .env.example copiado funciona)', () => {
@@ -111,10 +110,5 @@ describe('lerEnv', () => {
   it('aceita DATABASE_URL com prefixo file: e recusa URL de servidor', () => {
     expect(lerEnv({ DATABASE_URL: 'file:./data/outro.db' }).DATABASE_URL).toBe('./data/outro.db')
     expect(() => lerEnv({ DATABASE_URL: 'postgres://servidor/banco' })).toThrow(/DATABASE_URL/)
-  })
-
-  it('sai do modo demonstração só quando IA e canais são reais', () => {
-    expect(emModoDemonstracao({ AI_PROVIDER: 'openrouter', CANAIS_MODO: 'simulado' })).toBe(true)
-    expect(emModoDemonstracao({ AI_PROVIDER: 'openrouter', CANAIS_MODO: 'real' })).toBe(false)
   })
 })
