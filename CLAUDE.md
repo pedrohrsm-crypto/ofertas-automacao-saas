@@ -44,7 +44,7 @@ logo ou texto de cliente real, nem citar plataformas de freelance. Nenhuma pági
 - `npm ci`, nunca `npm install` (exceto para adicionar dependência, com o lockfile no mesmo commit).
 - Commit no formato `tipo(frente): texto (#issue)`; commit só por caminho, nunca `git add -A`, `git add .` nem `git commit -a`.
 - Nada entra na `main` sem PR, sem os checks verdes e sem o veredito `aprovar` do `pm-revisor`.
-- Nunca pôr identificador de modelo de IA, dado pessoal ou segredo em arquivo, commit, PR ou README.
+- Nunca pôr identificador de modelo de IA, dado pessoal ou segredo em arquivo, commit, PR ou README. **Exceção:** as linhas de atribuição que o sistema indica no rodapé dos commits (`Co-Authored-By: …` e `Claude-Session: …`) e no corpo do PR são permitidas (decisão do Maestro dos MVPs, 03-Dez-2026, conforme o brief do programa). Fora desses rodapés (código, README, docs, título de PR, texto livre), a proibição vale inteira.
 
 ## Método (seção 18 §8 do framework)
 - Toda saída termina com "Não medido" e "Para o framework" (até 5 lições com prova no agente de frente).
