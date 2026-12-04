@@ -2,7 +2,7 @@
 
 **Agente de área:** dev · **Classe:** padrão
 **Delegado por:** PM ofertas-automacao-saas em 2026-12-03 · **Estimativa:** 4 h
-**Modelo da sessão:** Opus — lida com token de bot (segredo) e com a regra de limite/intervalo, o coração do produto.
+**Porte da sessão:** maior — lida com token de bot (segredo) e com a regra de limite/intervalo, o coração do produto.
 **Depende de:** F1 (esqueleto) integrada na `main`.
 
 ## Objetivo (uma frase)

@@ -10,8 +10,8 @@
 ## 2. Etapas, com datas
 | Etapa | Frentes | Data prevista | Data real | Desvio e motivo |
 |---|---|---|---|---|
-| Base do repositório e Sprint 1 aberta | PM | 2026-12-03 | | |
-| M0 · Esqueleto (Next.js, SQLite, seed, CI) | F1 | 2026-12-05 | | |
+| Base do repositório e Sprint 1 aberta | PM | 2026-12-03 | 2026-12-03 | — |
+| M0 · Esqueleto (Next.js, SQLite, seed, CI) | F1 | 2026-12-05 | 2026-12-04 | antecipado 1 dia, apesar de ~25 h bloqueado por permissão de commit (PR #13, `ae605cf`) |
 | Ofertas + IA e Canais + fila (em paralelo) | F2, F3 | 2026-12-09 | | |
 | M1 · Painel, agendamento e histórico | F4 | 2026-12-11 | | |
 | Endurecimento: e2e ponta a ponta, README, prints, GIF | F5 | 2026-12-15 | | |
