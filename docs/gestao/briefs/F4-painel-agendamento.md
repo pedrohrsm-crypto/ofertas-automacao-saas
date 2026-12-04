@@ -2,7 +2,7 @@
 
 **Agente de área:** dev · **Classe:** padrão
 **Delegado por:** PM ofertas-automacao-saas em 2026-12-03 · **Estimativa:** 3–4 h
-**Modelo da sessão:** Sonnet — telas sobre serviços já prontos; sem schema, pagamento nem segredo.
+**Porte da sessão:** menor — telas sobre serviços já prontos; sem schema, pagamento nem segredo.
 **Depende de:** F2 (ofertas + IA) e F3 (canais + fila) integradas na `main`.
 
 ## Objetivo (uma frase)

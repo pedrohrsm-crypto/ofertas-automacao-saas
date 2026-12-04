@@ -1,6 +1,6 @@
 # Board — ofertas-automacao-saas
 
-> Mantido pelo PM (único escritor). Atualizado em 2026-12-04. WIP de execução: **1** (orientação do Maestro de 04-Dez-2026, até nova ordem).
+> Mantido pelo PM (único escritor). Atualizado em 2026-12-04. WIP de execução: teto 2 (D5); **operando com 1** desde 04-Dez-2026 por orientação do Maestro (registrada na #4).
 > Fonte de verdade das frentes: issues com label `frente`; estado pelas labels `estado:*`.
 
 | Coluna | Itens |

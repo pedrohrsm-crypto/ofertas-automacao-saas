@@ -2,7 +2,7 @@
 
 **Agente de área:** dev · **Classe:** padrão
 **Delegado por:** PM ofertas-automacao-saas em 2026-12-03 · **Estimativa:** 3–4 h
-**Modelo da sessão:** Sonnet — sem migration, pagamento nem auth; a chave do OpenRouter só é lida do `.env`.
+**Porte da sessão:** menor — sem migration, pagamento nem auth; a chave do OpenRouter só é lida do `.env`.
 **Depende de:** F1 (esqueleto) integrada na `main`.
 
 ## Objetivo (uma frase)

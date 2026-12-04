@@ -2,7 +2,7 @@
 
 **Agente de área:** dev · **Classe:** estrutural (é a base de todas as outras)
 **Delegado por:** PM ofertas-automacao-saas em 2026-12-03 · **Estimativa:** 3–4 h
-**Modelo da sessão:** Opus — define schema, arquitetura de pastas e CI, que todas as frentes herdam.
+**Porte da sessão:** maior — define schema, arquitetura de pastas e CI, que todas as frentes herdam.
 
 ## Objetivo (uma frase)
 Deixar a `main` com um app Next.js + TypeScript rodando sobre SQLite local, com o schema completo do domínio, seed fictício, layout com navegação e os 5 portões verdes no CI.

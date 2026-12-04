@@ -2,7 +2,7 @@
 
 **Agente de área:** dev (documentação e DevOps leve) · **Classe:** padrão
 **Delegado por:** PM ofertas-automacao-saas em 2026-12-03 · **Estimativa:** 3 h
-**Modelo da sessão:** Sonnet — documentação e script de capturas.
+**Porte da sessão:** menor — documentação e script de capturas.
 **Depende de:** F4 integrada na `main`.
 
 ## Objetivo (uma frase)

@@ -45,6 +45,18 @@ jobs:
           fi
           echo "Todos os commits do PR terminam com (#issue)."
 
+      - name: Sem nome de modelo de IA fora do CLAUDE.md e de .claude/ (decisão #14, issue #18)
+        run: |
+          set -euo pipefail
+          # As linhas de atribuição ficam nos rodapés de commit e no corpo do PR, nunca em arquivo versionado.
+          # Este próprio arquivo sai da varredura porque contém o padrão.
+          padrao='\b(sonnet|opus|haiku|anthropic)\b'
+          if git grep -n -i -E "$padrao" -- . ':!CLAUDE.md' ':!.claude/' ':!package-lock.json' ':!.github/workflows/ci.yml' | sed 's/^/  /'; then
+            echo "::error::Nome de modelo de IA em arquivo versionado (veja as linhas acima)."
+            exit 1
+          fi
+          echo "Nenhum nome de modelo de IA fora do CLAUDE.md e de .claude/."
+
       - name: Varredura de segredos (padrões de chave e token)
         run: |
           set -euo pipefail
