@@ -98,6 +98,15 @@ describe('serviço de ofertas: escrita', () => {
     expect(nova.textoGerado).not.toContain(LINK)
   })
 
+  it('recusa trocar o link quando o texto salvo passaria de 2000 caracteres com o link novo, sem gravar nada', () => {
+    const oferta = criarOferta(banco, demoId, DADOS, AGORA)
+    const salvo = salvarTexto(banco, demoId, oferta.id, `${'a'.repeat(1990 - LINK.length)} ${LINK}`, 'simulado')
+    expect(salvo.textoGerado!.length).toBeLessThanOrEqual(2000)
+    const novoLink = `https://loja.example.com/${'x'.repeat(300)}`
+    expect(() => atualizarOferta(banco, demoId, oferta.id, { ...DADOS, titulo: 'Mudou', linkAfiliado: novoLink })).toThrow(/passa de 2000/)
+    expect(obterOferta(banco, demoId, oferta.id)).toMatchObject({ titulo: 'Teclado mecânico', linkAfiliado: LINK, textoGerado: salvo.textoGerado })
+  })
+
   it('atualizar sem trocar o link não mexe no texto salvo, e sem texto salvo continua sem texto', () => {
     const oferta = criarOferta(banco, demoId, DADOS, AGORA)
     expect(atualizarOferta(banco, demoId, oferta.id, { ...DADOS, titulo: 'Outro' }).textoGerado).toBeNull()

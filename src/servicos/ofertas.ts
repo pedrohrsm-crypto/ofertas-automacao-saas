@@ -48,6 +48,9 @@ export function atualizarOferta(banco: Banco, assinanteId: number, id: number, d
   const atual = exigirOferta(banco, assinanteId, id)
   // O texto salvo nunca fica com o link de afiliado antigo: ao trocar o link da oferta, o texto acompanha.
   const textoGerado = atual.textoGerado !== null && atual.linkAfiliado !== dados.linkAfiliado ? garantirLinkAfiliado(atual.textoGerado, dados.linkAfiliado) : atual.textoGerado
+  if (textoGerado !== null && textoGerado.length > TEXTO_MAXIMO) {
+    throw new ErroOferta(`Com o novo link de afiliado, o texto salvo passa de ${TEXTO_MAXIMO} caracteres. Encurte o texto antes de trocar o link.`)
+  }
   const resultado = banco
     .update(ofertas)
     .set({ ...dados, textoGerado, atualizadaEm: agora.toISOString() })
