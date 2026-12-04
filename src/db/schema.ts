@@ -5,6 +5,10 @@ import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-o
  * Schema completo do MVP (contrato da frente F1; mudança só por issue `migration`).
  * Valores em centavos (inteiro). Datas em texto ISO 8601 UTC (`2026-12-03T20:00:00.000Z`),
  * que ordenam e comparam corretamente como texto.
+ *
+ * Histórico é preservado: agendamentos e envios usam `restrict`, então não dá para apagar uma oferta,
+ * um canal ou um agendamento que já tem histórico. Para tirar de uso, desative (`canais.ativo`)
+ * ou cancele (`agendamentos.status = 'cancelado'`).
  */
 
 export const NOMES_PLANO = ['Grátis', 'Pro'] as const
@@ -94,10 +98,10 @@ export const agendamentos = sqliteTable(
     id: integer('id').primaryKey({ autoIncrement: true }),
     ofertaId: integer('oferta_id')
       .notNull()
-      .references(() => ofertas.id, { onDelete: 'cascade' }),
+      .references(() => ofertas.id, { onDelete: 'restrict' }),
     canalId: integer('canal_id')
       .notNull()
-      .references(() => canais.id, { onDelete: 'cascade' }),
+      .references(() => canais.id, { onDelete: 'restrict' }),
     agendadoPara: text('agendado_para').notNull(),
     status: text('status', { enum: STATUS_AGENDAMENTO }).notNull().default('pendente'),
     tentativas: integer('tentativas').notNull().default(0),
@@ -122,7 +126,7 @@ export const envios = sqliteTable(
     id: integer('id').primaryKey({ autoIncrement: true }),
     agendamentoId: integer('agendamento_id')
       .notNull()
-      .references(() => agendamentos.id, { onDelete: 'cascade' }),
+      .references(() => agendamentos.id, { onDelete: 'restrict' }),
     status: text('status', { enum: STATUS_ENVIO }).notNull(),
     modo: text('modo', { enum: MODOS_ENVIO }).notNull(),
     detalhe: text('detalhe').notNull(),

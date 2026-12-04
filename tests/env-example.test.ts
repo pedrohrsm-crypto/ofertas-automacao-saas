@@ -100,6 +100,19 @@ describe('lerEnv', () => {
     expect(() => lerEnv({ AI_PROVIDER: 'outro' })).toThrow(/AI_PROVIDER/)
   })
 
+  it('recusa modo real sem a credencial correspondente', () => {
+    expect(() => lerEnv({ AI_PROVIDER: 'openrouter' })).toThrow(/OPENROUTER_API_KEY/)
+    expect(() => lerEnv({ AI_PROVIDER: 'openrouter', OPENROUTER_API_KEY: '' })).toThrow(/OPENROUTER_API_KEY/)
+    expect(() => lerEnv({ CANAIS_MODO: 'real' })).toThrow(/TELEGRAM_BOT_TOKEN/)
+    expect(lerEnv({ AI_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'chave-de-teste' }).AI_PROVIDER).toBe('openrouter')
+    expect(lerEnv({ CANAIS_MODO: 'real', TELEGRAM_BOT_TOKEN: 'token-de-teste' }).CANAIS_MODO).toBe('real')
+  })
+
+  it('aceita DATABASE_URL com prefixo file: e recusa URL de servidor', () => {
+    expect(lerEnv({ DATABASE_URL: 'file:./data/outro.db' }).DATABASE_URL).toBe('./data/outro.db')
+    expect(() => lerEnv({ DATABASE_URL: 'postgres://servidor/banco' })).toThrow(/DATABASE_URL/)
+  })
+
   it('sai do modo demonstração só quando IA e canais são reais', () => {
     expect(emModoDemonstracao({ AI_PROVIDER: 'openrouter', CANAIS_MODO: 'simulado' })).toBe(true)
     expect(emModoDemonstracao({ AI_PROVIDER: 'openrouter', CANAIS_MODO: 'real' })).toBe(false)

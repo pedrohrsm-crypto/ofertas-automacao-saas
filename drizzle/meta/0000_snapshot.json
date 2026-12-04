@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "715436f2-8550-41a7-b4cc-11d572a2155a",
+  "id": "661d6d30-1a5f-49ae-a16a-d9b30c623432",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "agendamentos": {
@@ -122,7 +122,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         },
         "agendamentos_canal_id_canais_id_fk": {
@@ -135,7 +135,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -365,7 +365,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },

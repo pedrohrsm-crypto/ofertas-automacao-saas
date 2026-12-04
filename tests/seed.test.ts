@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
-import { agendamentos, canais, envios, planos } from '@/db/schema'
+import { agendamentos, canais, envios, ofertas, planos } from '@/db/schema'
 import { semear } from '@/db/seed'
 import { bancoDeTeste } from './apoio'
 
@@ -36,6 +36,18 @@ describe('seed de demonstração', () => {
     const lista = banco.select().from(canais).all()
     expect(lista.map((c) => c.tipo).sort()).toEqual(['facebook', 'instagram', 'telegram', 'whatsapp'])
     for (const c of lista) expect(c.destino).toMatch(/demo|90000-0000/)
+  })
+
+  it('preserva o histórico: não apaga canal, oferta nem agendamento que já têm envios', () => {
+    const banco = bancoDeTeste()
+    semear(banco, AGORA)
+    const comHistorico = banco.select().from(envios).innerJoin(agendamentos, eq(agendamentos.id, envios.agendamentoId)).get()
+    if (!comHistorico) throw new Error('o seed deveria ter envios')
+    const { ofertaId, canalId, id } = comHistorico.agendamentos
+    expect(() => banco.delete(canais).where(eq(canais.id, canalId)).run()).toThrow(/FOREIGN KEY/)
+    expect(() => banco.delete(ofertas).where(eq(ofertas.id, ofertaId)).run()).toThrow(/FOREIGN KEY/)
+    expect(() => banco.delete(agendamentos).where(eq(agendamentos.id, id)).run()).toThrow(/FOREIGN KEY/)
+    expect(banco.select().from(envios).all()).toHaveLength(CONTAGENS.envios)
   })
 
   it('deixa histórico no passado e fila no futuro', () => {

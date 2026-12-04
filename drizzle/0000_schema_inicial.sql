@@ -10,8 +10,8 @@ CREATE TABLE `agendamentos` (
 	`erro` text,
 	`id_externo` text,
 	`criado_em` text NOT NULL,
-	FOREIGN KEY (`oferta_id`) REFERENCES `ofertas`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`canal_id`) REFERENCES `canais`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`oferta_id`) REFERENCES `ofertas`(`id`) ON UPDATE no action ON DELETE restrict,
+	FOREIGN KEY (`canal_id`) REFERENCES `canais`(`id`) ON UPDATE no action ON DELETE restrict,
 	CONSTRAINT "agendamentos_status_valido" CHECK("agendamentos"."status" in ('pendente', 'enviando', 'enviado', 'falhou', 'cancelado')),
 	CONSTRAINT "agendamentos_tentativas_nao_negativas" CHECK("agendamentos"."tentativas" >= 0)
 );
@@ -47,7 +47,7 @@ CREATE TABLE `envios` (
 	`modo` text NOT NULL,
 	`detalhe` text NOT NULL,
 	`criado_em` text NOT NULL,
-	FOREIGN KEY (`agendamento_id`) REFERENCES `agendamentos`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`agendamento_id`) REFERENCES `agendamentos`(`id`) ON UPDATE no action ON DELETE restrict,
 	CONSTRAINT "envios_status_valido" CHECK("envios"."status" in ('sucesso', 'erro', 'limite')),
 	CONSTRAINT "envios_modo_valido" CHECK("envios"."modo" in ('real', 'simulado'))
 );

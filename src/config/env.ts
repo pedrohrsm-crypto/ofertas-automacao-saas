@@ -10,14 +10,32 @@ const opcional = <T extends z.ZodType>(esquema: T) =>
 
 export const CAMINHO_BANCO_PADRAO = 'data/ofertas.db'
 
-export const esquemaEnv = z.object({
-  DATABASE_URL: opcional(z.string().default(CAMINHO_BANCO_PADRAO)),
-  AI_PROVIDER: opcional(z.enum(['simulado', 'openrouter']).default('simulado')),
-  OPENROUTER_API_KEY: opcional(z.string().optional()),
-  OPENROUTER_MODEL: opcional(z.string().optional()),
-  CANAIS_MODO: opcional(z.enum(['simulado', 'real']).default('simulado')),
-  TELEGRAM_BOT_TOKEN: opcional(z.string().optional()),
-})
+/** `DATABASE_URL` é um caminho de arquivo; o prefixo `file:` (convenção comum) é aceito e removido. */
+const caminhoBanco = z
+  .string()
+  .transform((valor) => valor.replace(/^file:/, ''))
+  .refine((valor) => !/^[a-z][a-z0-9+.-]*:\/\//i.test(valor), {
+    message: 'use um caminho de arquivo SQLite (ex.: data/ofertas.db), não uma URL de servidor',
+  })
+
+export const esquemaEnv = z
+  .object({
+    DATABASE_URL: opcional(caminhoBanco.default(CAMINHO_BANCO_PADRAO)),
+    AI_PROVIDER: opcional(z.enum(['simulado', 'openrouter']).default('simulado')),
+    OPENROUTER_API_KEY: opcional(z.string().optional()),
+    OPENROUTER_MODEL: opcional(z.string().optional()),
+    CANAIS_MODO: opcional(z.enum(['simulado', 'real']).default('simulado')),
+    TELEGRAM_BOT_TOKEN: opcional(z.string().optional()),
+  })
+  .superRefine((e, ctx) => {
+    // Modo real sem credencial falharia só no primeiro envio; aqui falha na subida, com mensagem clara.
+    if (e.AI_PROVIDER === 'openrouter' && !e.OPENROUTER_API_KEY) {
+      ctx.addIssue({ code: 'custom', path: ['OPENROUTER_API_KEY'], message: 'obrigatória com AI_PROVIDER=openrouter' })
+    }
+    if (e.CANAIS_MODO === 'real' && !e.TELEGRAM_BOT_TOKEN) {
+      ctx.addIssue({ code: 'custom', path: ['TELEGRAM_BOT_TOKEN'], message: 'obrigatório com CANAIS_MODO=real' })
+    }
+  })
 
 export type Env = z.infer<typeof esquemaEnv>
 
