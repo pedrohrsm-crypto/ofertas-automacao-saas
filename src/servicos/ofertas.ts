@@ -4,7 +4,7 @@ import type { NomeProvedor } from '@/adaptadores/ia'
 import type { Banco } from '@/db/cliente'
 import { conferirLinhas } from '@/db/conferir'
 import { agendamentos, ofertas, type Oferta } from '@/db/schema'
-import { garantirLinkAfiliado, type DadosOferta, type Tom } from '@/dominio/ofertas'
+import { garantirLinkAfiliado, TEXTO_MAXIMO, type DadosOferta, type Tom } from '@/dominio/ofertas'
 
 /** Erro com mensagem própria para a tela (oferta inexistente, exclusão bloqueada...). */
 export class ErroOferta extends Error {
@@ -45,8 +45,14 @@ export function criarOferta(banco: Banco, assinanteId: number, dados: DadosOfert
 }
 
 export function atualizarOferta(banco: Banco, assinanteId: number, id: number, dados: DadosOferta, agora: Date = new Date()): Oferta {
-  const resultado = banco.update(ofertas).set({ ...dados, atualizadaEm: agora.toISOString() }).where(daOferta(assinanteId, id)).run()
-  if (resultado.changes === 0) throw naoEncontrada(id)
+  const atual = exigirOferta(banco, assinanteId, id)
+  // O texto salvo nunca fica com o link de afiliado antigo: ao trocar o link da oferta, o texto acompanha.
+  const textoGerado = atual.textoGerado !== null && atual.linkAfiliado !== dados.linkAfiliado ? garantirLinkAfiliado(atual.textoGerado, dados.linkAfiliado) : atual.textoGerado
+  const resultado = banco
+    .update(ofertas)
+    .set({ ...dados, textoGerado, atualizadaEm: agora.toISOString() })
+    .where(daOferta(assinanteId, id))
+    .run()
   conferirLinhas(resultado.changes, 1, `atualizarOferta ${id}`)
   return exigirOferta(banco, assinanteId, id)
 }
@@ -97,9 +103,13 @@ export function salvarTexto(
   agora: Date = new Date(),
 ): Oferta {
   const oferta = exigirOferta(banco, assinanteId, id)
+  const final = garantirLinkAfiliado(texto, oferta.linkAfiliado)
+  if (final.length > TEXTO_MAXIMO) {
+    throw new ErroOferta(`Com o link de afiliado da oferta, o texto passa de ${TEXTO_MAXIMO} caracteres. Encurte o texto.`)
+  }
   const resultado = banco
     .update(ofertas)
-    .set({ textoGerado: garantirLinkAfiliado(texto, oferta.linkAfiliado), textoProvedor: provedor, atualizadaEm: agora.toISOString() })
+    .set({ textoGerado: final, textoProvedor: provedor, atualizadaEm: agora.toISOString() })
     .where(daOferta(assinanteId, id))
     .run()
   conferirLinhas(resultado.changes, 1, `salvarTexto ${id}`)

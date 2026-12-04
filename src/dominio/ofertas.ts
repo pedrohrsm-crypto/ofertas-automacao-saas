@@ -166,24 +166,43 @@ export const esquemaTexto = z
   .min(1, 'Escreva o texto de divulgação.')
   .max(TEXTO_MAXIMO, `Use no máximo ${TEXTO_MAXIMO} caracteres no texto.`)
 
+const MARCA_LINK = '\u0000'
+const escaparRegex = (valor: string) => valor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 /**
  * O link de afiliado do texto é sempre o da oferta: o primeiro link diferente é trocado pelo correto,
  * os demais links estranhos saem, e se o link correto não aparece ele é anexado no fim.
+ * O link correto é reconhecido pelo texto literal (funciona mesmo com `(`, `)` ou aspas nele), desde que
+ * não seja só o começo de outro endereço.
  */
-export function garantirLinkAfiliado(texto: string, linkAfiliado: string): string {
-  let trocouAlgum = texto.includes(linkAfiliado)
-  const semLinksEstranhos = texto.replace(REGEX_URL, (url) => {
-    if (url === linkAfiliado) return url
-    if (trocouAlgum) return ''
-    trocouAlgum = true
-    return linkAfiliado
+export function garantirLinkAfiliado(textoOriginal: string, linkAfiliado: string): string {
+  const texto = textoOriginal.replaceAll(MARCA_LINK, '') // a marca é de uso interno
+  const literal = new RegExp(`${escaparRegex(linkAfiliado)}(?=[.,;:!?]*(?:[\\s<>"')\\]]|$))`, 'g')
+  let temLink = false
+  const comMarca = texto.replace(literal, () => {
+    temLink = true
+    return MARCA_LINK
   })
-  // Um link estranho pode ter sido o prefixo do correto (ex.: o correto tem parâmetros a mais).
-  const base = semLinksEstranhos
+  const semEstranhos = comMarca.replace(REGEX_URL, () => {
+    if (temLink) return ''
+    temLink = true
+    return MARCA_LINK
+  })
+  const base = semEstranhos
     .split('\n')
     .map((linha) => linha.replace(/[ \t]+$/, ''))
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
-  return base.includes(linkAfiliado) ? base : `${base}\n\n${linkAfiliado}`.trim()
+  return (base.includes(MARCA_LINK) ? base : `${base}\n\n${MARCA_LINK}`.trim()).replaceAll(MARCA_LINK, linkAfiliado)
+}
+
+/**
+ * Dica (não regra): o texto salvo não menciona o preço ou o cupom atuais da oferta, o que costuma
+ * acontecer quando os dados mudaram depois que o texto foi escrito. Sem texto salvo, não há o que conferir.
+ */
+export function textoPossivelmenteDesatualizado(oferta: Pick<OfertaParaTexto, 'precoOfertaCentavos' | 'cupom'> & { textoGerado: string | null }): boolean {
+  if (!oferta.textoGerado) return false
+  if (!oferta.textoGerado.includes(formatarPrecoBRL(oferta.precoOfertaCentavos))) return true
+  return oferta.cupom !== null && !oferta.textoGerado.includes(oferta.cupom)
 }

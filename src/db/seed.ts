@@ -4,8 +4,6 @@ import { conferirLinhas } from './conferir'
 import { EMAIL_ASSINANTE_DEMO, NOME_ASSINANTE_DEMO } from './demo'
 import { agendamentos, assinantes, canais, envios, ofertas, planos } from './schema'
 
-/** Dados 100% fictícios (sem pessoa, marca ou contato reais). */
-
 const PLANOS = [
   { nome: 'Grátis', limiteDiarioEnvios: 20, intervaloMinimoSegundos: 60 },
   { nome: 'Pro', limiteDiarioEnvios: 500, intervaloMinimoSegundos: 10 },

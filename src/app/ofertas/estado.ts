@@ -23,7 +23,7 @@ export const VALORES_VAZIOS: Record<CampoOferta, string> = {
 }
 
 export interface EstadoTexto {
-  /** Texto gerado a mostrar no campo; muda a cada geração (`versao`) para o campo ser recriado. */
+  /** Texto gerado a mostrar no campo; `versao` (instante da geração, 0 no início) recria o campo a cada geração. */
   texto: string | null
   provedor: 'simulado' | 'openrouter' | null
   erro: string | null
@@ -33,4 +33,7 @@ export interface EstadoTexto {
 export interface EstadoSalvarTexto {
   erro: string | null
   mensagem: string | null
+  /** Texto exatamente como foi gravado; `versao` (instante do salvamento, 0 no início) diz qual dos dois estados é o mais novo. */
+  texto: string | null
+  versao: number
 }

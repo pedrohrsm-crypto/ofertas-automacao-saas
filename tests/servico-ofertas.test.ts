@@ -89,6 +89,22 @@ describe('serviço de ofertas: escrita', () => {
     expect(obterOferta(banco, outroId, doOutro.id)).toMatchObject({ titulo: 'Teclado mecânico', textoGerado: null })
   })
 
+  it('ao trocar o link da oferta, o texto salvo passa a ter o link novo e nenhum rastro do antigo', () => {
+    const oferta = criarOferta(banco, demoId, DADOS, AGORA)
+    salvarTexto(banco, demoId, oferta.id, `Teclado por R$ 179,90\nCompre: ${LINK}`, 'simulado')
+    const novoLink = 'https://loja.example.com/oferta/novo-link?afiliado=outro'
+    const nova = atualizarOferta(banco, demoId, oferta.id, { ...DADOS, linkAfiliado: novoLink })
+    expect(nova.textoGerado).toContain(novoLink)
+    expect(nova.textoGerado).not.toContain(LINK)
+  })
+
+  it('atualizar sem trocar o link não mexe no texto salvo, e sem texto salvo continua sem texto', () => {
+    const oferta = criarOferta(banco, demoId, DADOS, AGORA)
+    expect(atualizarOferta(banco, demoId, oferta.id, { ...DADOS, titulo: 'Outro' }).textoGerado).toBeNull()
+    const comTexto = salvarTexto(banco, demoId, oferta.id, 'Meu texto', 'simulado')
+    expect(atualizarOferta(banco, demoId, oferta.id, { ...DADOS, titulo: 'Outro 2' }).textoGerado).toBe(comTexto.textoGerado)
+  })
+
   it('exclui oferta sem agendamentos', () => {
     const oferta = criarOferta(banco, demoId, DADOS, AGORA)
     excluirOferta(banco, demoId, oferta.id)
@@ -145,6 +161,12 @@ describe('serviço de ofertas: texto com IA', () => {
     await expect(gerarTextoDaOferta(banco, demoId, oferta.id, { tom: 'direto' }, quebrado)).rejects.toThrow(/HTTP 500/)
     const vazio: ProvedorIA = { nome: 'simulado', gerarTexto: async () => '  \n ' }
     await expect(gerarTextoDaOferta(banco, demoId, oferta.id, { tom: 'direto' }, vazio)).rejects.toBeInstanceOf(ErroProvedorIA)
+  })
+
+  it('recusa salvar quando o link anexado faz o texto passar de 2000 caracteres, sem gravar nada', () => {
+    const oferta = criarOferta(banco, demoId, DADOS, AGORA)
+    expect(() => salvarTexto(banco, demoId, oferta.id, 'a'.repeat(1990), 'simulado')).toThrow(/passa de 2000/)
+    expect(obterOferta(banco, demoId, oferta.id)?.textoGerado).toBeNull()
   })
 
   it('salva o texto editado com o provedor de origem e mantém o link da oferta', () => {

@@ -52,6 +52,14 @@ test('cria oferta, gera o texto (simulado), edita, salva, vê na lista e exclui'
   // Persistiu: recarregar mostra o texto editado, e a lista mostra a oferta com texto pronto
   await page.reload()
   await expect(page.getByLabel('Texto de divulgação', { exact: true })).toHaveValue(/Edição feita no teste e2e\./)
+
+  // Texto sem o link: o servidor mantém o link de afiliado e o campo passa a mostrar o texto como foi gravado
+  const campoRecarregado = page.getByLabel('Texto de divulgação', { exact: true })
+  await campoRecarregado.fill('Texto curto, sem link.')
+  await page.getByRole('button', { name: 'Salvar texto' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'link de afiliado da oferta foi mantido' })).toBeVisible()
+  await expect(campoRecarregado).toHaveValue(new RegExp(link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+
   await page.goto('/ofertas')
   const item = page.getByRole('listitem').filter({ hasText: titulo })
   await expect(item).toBeVisible()

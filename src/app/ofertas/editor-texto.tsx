@@ -21,8 +21,13 @@ interface Props {
 export function EditorTexto({ ofertaId, textoInicial, provedorInicial, aviso }: Props) {
   const estadoInicialGerar: EstadoTexto = { texto: textoInicial, provedor: provedorInicial, erro: null, versao: 0 }
   const [gerado, gerar, gerando] = useActionState(gerarTextoAction.bind(null, ofertaId), estadoInicialGerar)
-  const estadoInicialSalvar: EstadoSalvarTexto = { erro: null, mensagem: null }
+  const estadoInicialSalvar: EstadoSalvarTexto = { erro: null, mensagem: null, texto: null, versao: 0 }
   const [salvo, salvar, salvando] = useActionState(salvarTextoAction.bind(null, ofertaId), estadoInicialSalvar)
+
+  // O campo mostra o mais novo entre o texto gerado e o texto como foi gravado (com o link mantido pelo servidor).
+  const gravadoEhMaisNovo = salvo.texto !== null && salvo.versao > gerado.versao
+  const textoDoCampo = (gravadoEhMaisNovo ? salvo.texto : null) ?? gerado.texto ?? ''
+  const chaveDoCampo = Math.max(gerado.versao, salvo.versao)
 
   return (
     <div className="of-editor">
@@ -57,14 +62,14 @@ export function EditorTexto({ ofertaId, textoInicial, provedorInicial, aviso }: 
       <form action={salvar} className="of-formulario">
         <div className="of-campo">
           <label htmlFor="campo-texto">Texto de divulgação</label>
-          {/* `key` muda a cada geração: o campo é recriado com o texto novo, e o que a pessoa edita depois é preservado. */}
+          {/* `key` muda a cada geração ou salvamento: o campo é recriado com o texto novo, e o que a pessoa edita depois é preservado. */}
           <textarea
-            key={gerado.versao}
+            key={chaveDoCampo}
             id="campo-texto"
             name="texto"
             rows={8}
             maxLength={TEXTO_MAXIMO}
-            defaultValue={gerado.texto ?? ''}
+            defaultValue={textoDoCampo}
             aria-describedby="campo-texto-ajuda"
           />
           <span id="campo-texto-ajuda" className="of-ajuda">

@@ -5,7 +5,7 @@ import { connection } from 'next/server'
 import { obterProvedorIA } from '@/adaptadores/ia'
 import { CabecalhoPagina } from '@/componentes/cabecalho-pagina'
 import { obterBanco } from '@/db/cliente'
-import { descontoPercentual, formatarPrecoBRL } from '@/dominio/ofertas'
+import { descontoPercentual, formatarPrecoBRL, textoPossivelmenteDesatualizado } from '@/dominio/ofertas'
 import { obterAssinanteAtual } from '@/lib/assinante-atual'
 import { obterOferta } from '@/servicos/ofertas'
 import { atualizarOfertaAction } from '../acoes'
@@ -43,6 +43,11 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
 
       <section className="of-secao" aria-labelledby="titulo-texto">
         <h2 id="titulo-texto">Texto com IA</h2>
+        {textoPossivelmenteDesatualizado(oferta) && (
+          <p role="status" className="of-aviso of-aviso-atencao">
+            O preço ou o cupom atual da oferta não aparece no texto salvo. Se os dados mudaram, gere o texto de novo ou ajuste.
+          </p>
+        )}
         <EditorTexto ofertaId={oferta.id} textoInicial={oferta.textoGerado} provedorInicial={provedorSalvo} aviso={aviso} />
       </section>
 

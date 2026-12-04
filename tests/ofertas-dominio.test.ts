@@ -6,6 +6,7 @@ import {
   esquemaTexto,
   formatarPrecoBRL,
   garantirLinkAfiliado,
+  textoPossivelmenteDesatualizado,
 } from '@/dominio/ofertas'
 
 const LINK = 'https://loja.example.com/oferta/1?afiliado=demo'
@@ -163,5 +164,49 @@ describe('garantirLinkAfiliado', () => {
     const r = garantirLinkAfiliado(`Veja ${LINK}&utm=x`, LINK)
     expect(r.endsWith(LINK)).toBe(true)
     expect(r).not.toContain('utm=x')
+  })
+})
+
+describe('garantirLinkAfiliado: links com caracteres especiais e endereços parecidos', () => {
+  it('mantém intacto um link com parênteses, que a regex genérica cortaria', () => {
+    const link = 'https://loja.example.com/p(1)?ref=x'
+    const texto = `Compre: ${link}`
+    expect(garantirLinkAfiliado(texto, link)).toBe(texto)
+    expect(garantirLinkAfiliado(`Veja (${link}).`, link)).toBe(`Veja (${link}).`)
+  })
+
+  it('link com aspas e colchetes também fica inteiro, sem duplicar', () => {
+    const link = "https://loja.example.com/a?x=[1]&y='2'"
+    const r = garantirLinkAfiliado(`Oferta ${link}`, link)
+    expect(r).toBe(`Oferta ${link}`)
+  })
+
+  it('um endereço que só começa igual ao link não conta como o link', () => {
+    const link = 'https://loja.example.com/produto'
+    const r = garantirLinkAfiliado('Veja https://loja.example.com/produto.html agora', link)
+    expect(r).toBe(`Veja ${link} agora`)
+  })
+
+  it('o link no fim do texto, com ponto final, é reconhecido', () => {
+    expect(garantirLinkAfiliado(`Compre em ${LINK}!`, LINK)).toBe(`Compre em ${LINK}!`)
+  })
+
+  it('ignora o caractere de marca interna vindo de fora', () => {
+    expect(garantirLinkAfiliado('Oferta\u0000 boa', LINK)).toBe(`Oferta boa\n\n${LINK}`)
+  })
+})
+
+describe('textoPossivelmenteDesatualizado', () => {
+  const base = { precoOfertaCentavos: 14990, cupom: null as string | null, textoGerado: 'Fone por R$ 149,90' }
+
+  it('não avisa sem texto salvo, nem quando o texto traz preço e cupom atuais', () => {
+    expect(textoPossivelmenteDesatualizado({ ...base, textoGerado: null })).toBe(false)
+    expect(textoPossivelmenteDesatualizado(base)).toBe(false)
+    expect(textoPossivelmenteDesatualizado({ ...base, cupom: 'DEMO10', textoGerado: 'Fone por R$ 149,90, cupom DEMO10' })).toBe(false)
+  })
+
+  it('avisa quando o preço atual ou o cupom atual não aparecem no texto', () => {
+    expect(textoPossivelmenteDesatualizado({ ...base, precoOfertaCentavos: 12990 })).toBe(true)
+    expect(textoPossivelmenteDesatualizado({ ...base, cupom: 'NOVO5' })).toBe(true)
   })
 })

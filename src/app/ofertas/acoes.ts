@@ -37,7 +37,7 @@ function lerOferta(formData: FormData): { valores: Record<CampoOferta, string> }
 
 function mensagemDeErro(erro: unknown): string {
   if (erro instanceof ErroOferta || erro instanceof ErroProvedorIA) return erro.message
-  console.error('Falha inesperada nas ofertas:', erro instanceof Error ? erro.name : 'erro desconhecido')
+  console.error('Falha inesperada nas ofertas:', erro)
   return 'Algo deu errado. Tente de novo.'
 }
 
@@ -82,26 +82,30 @@ export async function gerarTextoAction(id: number, anterior: EstadoTexto, formDa
   try {
     const { provedor } = obterProvedorIA()
     const gerado = await gerarTextoDaOferta(obterBanco(), obterAssinanteAtual().id, id, { tom }, provedor)
-    return { texto: gerado.texto, provedor: gerado.provedor, erro: null, versao: anterior.versao + 1 }
+    return { texto: gerado.texto, provedor: gerado.provedor, erro: null, versao: Date.now() }
   } catch (erro) {
     return falha(mensagemDeErro(erro))
   }
 }
 
-export async function salvarTextoAction(id: number, _anterior: EstadoSalvarTexto, formData: FormData): Promise<EstadoSalvarTexto> {
-  if (!idValido(id)) return { erro: 'Oferta inválida.', mensagem: null }
+export async function salvarTextoAction(id: number, anterior: EstadoSalvarTexto, formData: FormData): Promise<EstadoSalvarTexto> {
+  const falha = (erro: string): EstadoSalvarTexto => ({ ...anterior, erro, mensagem: null })
+  if (!idValido(id)) return falha('Oferta inválida.')
   const texto = esquemaTexto.safeParse(formData.get('texto'))
-  if (!texto.success) return { erro: texto.error.issues[0]?.message ?? 'Texto inválido.', mensagem: null }
+  if (!texto.success) return falha(texto.error.issues[0]?.message ?? 'Texto inválido.')
   const provedor = NOMES_PROVEDOR.find((p) => p === formData.get('provedor')) ?? 'simulado'
 
+  let gravado: string
   try {
-    salvarTexto(obterBanco(), obterAssinanteAtual().id, id, texto.data, provedor)
+    gravado = salvarTexto(obterBanco(), obterAssinanteAtual().id, id, texto.data, provedor).textoGerado ?? texto.data
   } catch (erro) {
-    return { erro: mensagemDeErro(erro), mensagem: null }
+    return falha(mensagemDeErro(erro))
   }
   revalidatePath('/ofertas')
   revalidatePath(`/ofertas/${id}`)
-  return { erro: null, mensagem: 'Texto salvo.' }
+  // Devolve o texto como foi gravado (o link de afiliado pode ter sido anexado) para o campo mostrar o mesmo que o banco tem.
+  const mensagem = gravado === texto.data ? 'Texto salvo.' : 'Texto salvo. O link de afiliado da oferta foi mantido no texto.'
+  return { erro: null, mensagem, texto: gravado, versao: Date.now() }
 }
 
 export async function excluirOfertaAction(id: number): Promise<{ erro: string | null }> {
