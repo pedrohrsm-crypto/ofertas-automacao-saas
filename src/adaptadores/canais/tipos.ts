@@ -17,6 +17,8 @@ export interface ResultadoEnvio {
   erro?: string
   /** Espera mínima pedida pelo canal antes da próxima tentativa (ex.: HTTP 429 com `retry_after`). */
   esperarSegundos?: number
+  /** Falha que não muda tentando de novo (token recusado, chat inexistente): o agendamento falha já. */
+  definitivo?: boolean
   modo: ModoEnvio
 }
 

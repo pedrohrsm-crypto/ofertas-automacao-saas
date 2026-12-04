@@ -1,10 +1,10 @@
-import { and, asc, eq, gte, inArray, lte, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, lt, lte, ne, sql } from 'drizzle-orm'
 import { obterAdaptadorCanal, type AdaptadorCanal, type ResultadoEnvio } from '@/adaptadores/canais'
 import type { Banco } from '@/db/cliente'
 import { conferirLinhas } from '@/db/conferir'
 import { agendamentos, assinantes, canais, envios, ofertas, planos, type Agendamento } from '@/db/schema'
 import type { TipoCanal } from '@/dominio/canais'
-import { aposFalha, decidirEnvio, inicioDoDiaUTC } from '@/dominio/fila'
+import { aposFalha, decidirEnvio, inicioDoDiaUTC, travaValeAte, validarHorarioAgendado } from '@/dominio/fila'
 
 /** Erro com mensagem própria para a tela (sem texto, canal desativado, cancelamento recusado...). */
 export class ErroFila extends Error {
@@ -16,8 +16,8 @@ export class ErroFila extends Error {
 
 export const MENSAGEM_SEM_TEXTO = 'Gere o texto da oferta antes de agendar.'
 export const MENSAGEM_CANAL_INATIVO = 'O canal está desativado. Ative o canal ou cancele o agendamento.'
-/** Tolerância para "agora" no formulário (o relógio do navegador e o do servidor diferem um pouco). */
-const TOLERANCIA_PASSADO_MS = 60_000
+export const MENSAGEM_ENVIO_INTERROMPIDO =
+  'O envio foi interrompido antes de ser registrado (o processo parou). Confira no canal se a mensagem saiu e agende de novo se preciso.'
 
 export interface NovoAgendamento {
   ofertaId: number
@@ -27,10 +27,8 @@ export interface NovoAgendamento {
 
 /** Agenda o envio de uma oferta (com texto gerado) para um canal ativo do assinante. */
 export function agendarEnvio(banco: Banco, assinanteId: number, dados: NovoAgendamento, agora: Date = new Date()): Agendamento {
-  if (Number.isNaN(dados.agendadoPara.getTime())) throw new ErroFila('Informe uma data e hora válidas.')
-  if (dados.agendadoPara.getTime() < agora.getTime() - TOLERANCIA_PASSADO_MS) {
-    throw new ErroFila('Escolha um horário a partir de agora.')
-  }
+  const horarioInvalido = validarHorarioAgendado(dados.agendadoPara, agora)
+  if (horarioInvalido) throw new ErroFila(horarioInvalido)
   const oferta = banco
     .select({ textoGerado: ofertas.textoGerado })
     .from(ofertas)
@@ -93,11 +91,18 @@ export interface ResumoProcessamento {
   falhasFinais: number
   adiadosPorIntervalo: number
   adiadosPorLimite: number
-  /** Itens que outro processo pegou primeiro (trava). */
+  /** Itens que outra passada pegou primeiro (trava). */
   ignorados: number
+  /** Itens travados em `enviando` além do prazo (processo interrompido), marcados como `falhou`. */
+  interrompidos: number
 }
 
 export interface OpcoesProcessamento {
+  /**
+   * Relógio da passada. Sem ele, cada item usa a hora real do momento (um envio lento não "atrasa" os
+   * registros seguintes). Com ele (testes, simulação), o tempo é o que ele devolver.
+   */
+  relogio?: () => Date
   /** Injetável nos testes; o padrão escolhe pelo `CANAIS_MODO` do ambiente. */
   escolherAdaptador?: (tipo: TipoCanal) => AdaptadorCanal
   /** Máximo de agendamentos por passada. */
@@ -162,6 +167,13 @@ function preparar(banco: Banco, id: number, agora: Date, escolher: (tipo: TipoCa
           .get()
       const hoje = doAssinante(eq(envios.status, 'sucesso'), gte(envios.criadoEm, inicioDoDiaUTC(agora).toISOString()))
       const tentativas = doAssinante(inArray(envios.status, [...STATUS_TENTATIVA_REAL]))
+      // Itens do assinante travados por outra passada (talvez em outro processo) e ainda sem registro.
+      const emAndamento = tx
+        .select({ n: sql<number>`count(*)` })
+        .from(agendamentos)
+        .innerJoin(canais, eq(canais.id, agendamentos.canalId))
+        .where(and(eq(canais.assinanteId, item.assinanteId), eq(agendamentos.status, 'enviando'), ne(agendamentos.id, id)))
+        .get()
 
       const decisao = decidirEnvio({
         agora,
@@ -169,6 +181,7 @@ function preparar(banco: Banco, id: number, agora: Date, escolher: (tipo: TipoCa
         limiteDiario: item.limiteDiario,
         ultimaTentativaEm: tentativas?.ultima ? new Date(tentativas.ultima) : null,
         intervaloMinimoSegundos: item.intervalo,
+        emAndamento: emAndamento?.n ?? 0,
       })
 
       if (decisao.acao === 'aguardar' || decisao.acao === 'limite') {
@@ -196,7 +209,8 @@ function preparar(banco: Banco, id: number, agora: Date, escolher: (tipo: TipoCa
 
       const trava = tx
         .update(agendamentos)
-        .set({ status: 'enviando' })
+        // Enquanto `enviando`, `proxima_tentativa_em` guarda o prazo da trava (ver `recuperarInterrompidos`).
+        .set({ status: 'enviando', proximaTentativaEm: travaValeAte(agora).toISOString() })
         .where(and(eq(agendamentos.id, id), eq(agendamentos.status, 'pendente')))
         .run()
       if (trava.changes === 0) return { tipo: 'ignorado' }
@@ -229,7 +243,7 @@ function registrar(banco: Banco, id: number, tentativasAntes: number, resultado:
       desfecho = 'enviado'
       mudanca = { status: 'enviado', tentativas, enviadoEm: agora.toISOString(), idExterno: resultado.idExterno ?? null, erro: null, proximaTentativaEm: null }
     } else {
-      const depois = aposFalha(tentativas, agora, resultado.esperarSegundos)
+      const depois = aposFalha(tentativas, agora, { esperaPedidaSegundos: resultado.esperarSegundos, definitiva: resultado.definitivo })
       desfecho = depois.status === 'falhou' ? 'falhou' : 'nova-tentativa'
       mudanca =
         depois.status === 'falhou'
@@ -246,13 +260,29 @@ function registrar(banco: Banco, id: number, tentativasAntes: number, resultado:
   })
 }
 
-async function processar(banco: Banco, agora: Date, opcoes: OpcoesProcessamento): Promise<ResumoProcessamento> {
+/**
+ * Item travado em `enviando` além do prazo: o processo parou entre o envio e o registro.
+ * Vira `falhou` (não volta para a fila): reenviar poderia duplicar uma mensagem que já saiu.
+ */
+function recuperarInterrompidos(banco: Banco, agora: Date): number {
+  const r = banco
+    .update(agendamentos)
+    .set({ status: 'falhou', erro: MENSAGEM_ENVIO_INTERROMPIDO, proximaTentativaEm: null })
+    .where(and(eq(agendamentos.status, 'enviando'), lt(agendamentos.proximaTentativaEm, agora.toISOString())))
+    .run()
+  return r.changes
+}
+
+async function processar(banco: Banco, opcoes: OpcoesProcessamento): Promise<ResumoProcessamento> {
+  const relogio = opcoes.relogio ?? (() => new Date())
   const escolher = opcoes.escolherAdaptador ?? obterAdaptadorCanal
+  const inicio = relogio()
+  const interrompidos = recuperarInterrompidos(banco, inicio)
   const vence = sql<string>`coalesce(${agendamentos.proximaTentativaEm}, ${agendamentos.agendadoPara})`
   const vencidos = banco
     .select({ id: agendamentos.id })
     .from(agendamentos)
-    .where(and(eq(agendamentos.status, 'pendente'), lte(vence, agora.toISOString())))
+    .where(and(eq(agendamentos.status, 'pendente'), lte(vence, inicio.toISOString())))
     .orderBy(asc(vence), asc(agendamentos.id))
     .limit(opcoes.lote ?? 100)
     .all()
@@ -265,27 +295,40 @@ async function processar(banco: Banco, agora: Date, opcoes: OpcoesProcessamento)
     adiadosPorIntervalo: 0,
     adiadosPorLimite: 0,
     ignorados: 0,
+    interrompidos,
   }
 
   for (const { id } of vencidos) {
-    const preparo = preparar(banco, id, agora, escolher)
+    const preparo = preparar(banco, id, relogio(), escolher)
     if (preparo.tipo === 'adiado-intervalo') resumo.adiadosPorIntervalo += 1
     else if (preparo.tipo === 'adiado-limite') resumo.adiadosPorLimite += 1
     else if (preparo.tipo === 'falha-final') resumo.falhasFinais += 1
     else if (preparo.tipo === 'ignorado') resumo.ignorados += 1
     if (preparo.tipo !== 'enviar') continue
 
-    const adaptador = escolher(preparo.tipoCanal)
     let resultado: ResultadoEnvio
     try {
-      resultado = await adaptador.enviar({ destino: preparo.destino, texto: preparo.texto, imagemUrl: preparo.imagemUrl })
+      const adaptador = escolher(preparo.tipoCanal)
+      try {
+        resultado = await adaptador.enviar({ destino: preparo.destino, texto: preparo.texto, imagemUrl: preparo.imagemUrl })
+      } catch (erro) {
+        // O adaptador devolve falhas como resultado; exceção aqui é defeito. Registra (sem dados do canal) e conta como tentativa.
+        console.error(`processarFila: adaptador ${preparo.tipoCanal} lançou exceção no agendamento ${id}:`, erro instanceof Error ? `${erro.name}: ${erro.message}` : typeof erro)
+        resultado = { ok: false, erro: 'Falha inesperada no adaptador do canal.', modo: adaptador.modo }
+      }
     } catch (erro) {
-      // O adaptador devolve falhas como resultado; exceção aqui é defeito. Registra (sem dados do canal) e conta como tentativa.
-      console.error(`processarFila: adaptador ${preparo.tipoCanal} lançou exceção no agendamento ${id}:`, erro instanceof Error ? erro.name : typeof erro)
-      resultado = { ok: false, erro: 'Falha inesperada no adaptador do canal.', modo: adaptador.modo }
+      // Nem chegou a enviar (adaptador indisponível): devolve o item à fila, sem contar tentativa, e segue.
+      console.error(`processarFila: sem adaptador para ${preparo.tipoCanal} no agendamento ${id}:`, erro)
+      const r = banco
+        .update(agendamentos)
+        .set({ status: 'pendente', proximaTentativaEm: null })
+        .where(and(eq(agendamentos.id, id), eq(agendamentos.status, 'enviando')))
+        .run()
+      conferirLinhas(r.changes, 1, `processarFila: destravar agendamento ${id}`)
+      throw erro
     }
 
-    const desfecho = registrar(banco, id, preparo.tentativas, resultado, agora)
+    const desfecho = registrar(banco, id, preparo.tentativas, resultado, relogio())
     if (desfecho === 'enviado') resumo.enviados += 1
     else if (desfecho === 'nova-tentativa') resumo.falhasComNovaTentativa += 1
     else resumo.falhasFinais += 1
@@ -293,19 +336,12 @@ async function processar(banco: Banco, agora: Date, opcoes: OpcoesProcessamento)
   return resumo
 }
 
-/** Passadas no mesmo processo rodam uma de cada vez (o worker e a rota não se atropelam). */
-let passadaAnterior: Promise<unknown> = Promise.resolve()
-
 /**
  * Processa uma vez os agendamentos vencidos, em ordem de vencimento: aplica o limite diário e o
  * intervalo do plano, chama o adaptador do canal, grava `envios` e atualiza `agendamentos`.
+ * Passadas simultâneas (worker e rota, mesmo em processos diferentes) não duplicam envio nem furam o
+ * intervalo: cada item é travado numa transação e os itens em envio contam para o assinante.
  */
-export function processarFila(banco: Banco, agora: Date = new Date(), opcoes: OpcoesProcessamento = {}): Promise<ResumoProcessamento> {
-  const passada = passadaAnterior.then(() => processar(banco, agora, opcoes))
-  // A corrente só espera a passada terminar; o erro dela chega a quem chamou pela própria `passada`.
-  passadaAnterior = passada.then(
-    () => undefined,
-    () => undefined,
-  )
-  return passada
+export function processarFila(banco: Banco, opcoes: OpcoesProcessamento = {}): Promise<ResumoProcessamento> {
+  return processar(banco, opcoes)
 }

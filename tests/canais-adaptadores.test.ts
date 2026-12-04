@@ -49,9 +49,9 @@ describe('adaptador Telegram (fetch falso, sem rede)', () => {
     expect(JSON.parse(String(init?.body))).toEqual({ chat_id: '@canal_demo', text: MENSAGEM.texto })
   })
 
-  it('401: erro claro que cita a variável, sem o token', async () => {
+  it('401: erro claro que cita a variável, sem o token, e sem nova tentativa', async () => {
     const r = await telegram(async () => respostaJson({ ok: false, error_code: 401, description: 'Unauthorized' }, 401)).enviar(MENSAGEM)
-    expect(r).toMatchObject({ ok: false, modo: 'real' })
+    expect(r).toMatchObject({ ok: false, modo: 'real', definitivo: true })
     expect(r.erro).toContain('HTTP 401')
     expect(r.erro).toContain('TELEGRAM_BOT_TOKEN')
     semToken(r)
@@ -61,21 +61,29 @@ describe('adaptador Telegram (fetch falso, sem rede)', () => {
     const corpo = { ok: false, error_code: 429, description: 'Too Many Requests: retry after 37', parameters: { retry_after: 37 } }
     const r = await telegram(async () => respostaJson(corpo, 429)).enviar(MENSAGEM)
     expect(r).toMatchObject({ ok: false, modo: 'real', esperarSegundos: 37 })
+    expect(r.definitivo).toBeUndefined()
     expect(r.erro).toContain('HTTP 429')
     semToken(r)
   })
 
-  it('400: repassa a descrição curta da Bot API', async () => {
+  it('400: repassa a descrição curta da Bot API e não tenta de novo', async () => {
     const r = await telegram(async () => respostaJson({ ok: false, error_code: 400, description: 'Bad Request: chat not found' }, 400)).enviar(MENSAGEM)
     expect(r.erro).toBe('O Telegram recusou o envio (HTTP 400). Bad Request: chat not found')
+    expect(r.definitivo).toBe(true)
   })
 
-  it('falha de rede: mensagem genérica, sem a URL (que contém o token)', async () => {
+  it('falha de rede: mensagem genérica e registro da causa, sem a URL (que contém o token)', async () => {
+    const registro = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const causa = Object.assign(new Error(`getaddrinfo ENOTFOUND ${URL_API_TELEGRAM}/bot${TOKEN}`), { code: 'ENOTFOUND' })
     const r = await telegram(async () => {
-      throw new TypeError(`fetch failed for ${URL_API_TELEGRAM}/bot${TOKEN}/sendMessage`)
+      throw new TypeError(`fetch failed for ${URL_API_TELEGRAM}/bot${TOKEN}/sendMessage`, { cause: causa })
     }).enviar(MENSAGEM)
     expect(r).toEqual({ ok: false, erro: 'Não foi possível falar com o Telegram (falha de rede).', modo: 'real' })
     semToken(r)
+    expect(registro).toHaveBeenCalledTimes(1)
+    expect(String(registro.mock.calls[0])).toContain('ENOTFOUND')
+    semToken(registro.mock.calls)
+    registro.mockRestore()
   })
 
   it('timeout: aborta o pedido e avisa', async () => {
@@ -88,9 +96,12 @@ describe('adaptador Telegram (fetch falso, sem rede)', () => {
     expect(r.erro).toContain('não respondeu')
   })
 
-  it('resposta que não é JSON', async () => {
-    const r = await telegram(async () => new Response('<html>erro</html>', { status: 502 })).enviar(MENSAGEM)
-    expect(r.erro).toBe('O Telegram devolveu uma resposta que não é JSON.')
+  it('corpo que não é JSON: o status continua valendo', async () => {
+    const html = (status: number) => async () => new Response('<html>erro</html>', { status })
+    expect(await telegram(html(502)).enviar(MENSAGEM)).toEqual({ ok: false, erro: 'O Telegram recusou o envio (HTTP 502).', modo: 'real' })
+    expect(await telegram(html(401)).enviar(MENSAGEM)).toMatchObject({ definitivo: true, erro: expect.stringContaining('TELEGRAM_BOT_TOKEN') })
+    expect(await telegram(html(429)).enviar(MENSAGEM)).toMatchObject({ ok: false, erro: expect.stringContaining('HTTP 429') })
+    expect(await telegram(html(200)).enviar(MENSAGEM)).toMatchObject({ ok: false, erro: 'O Telegram devolveu uma resposta fora do formato esperado.' })
   })
 })
 

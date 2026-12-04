@@ -7,6 +7,8 @@ import {
   inicioDoProximoDiaUTC,
   MAX_TENTATIVAS,
   proximoHorarioPermitido,
+  travaValeAte,
+  validarHorarioAgendado,
   venceEm,
   type SituacaoAssinante,
 } from '@/dominio/fila'
@@ -83,8 +85,12 @@ describe('nova tentativa com espera exponencial', () => {
   })
 
   it('respeita a espera pedida pelo canal quando é maior', () => {
-    expect(aposFalha(1, base.agora, 300)).toEqual({ status: 'pendente', proximaTentativaEm: em('2026-12-04T12:05:00.000Z') })
-    expect(aposFalha(1, base.agora, 5)).toEqual({ status: 'pendente', proximaTentativaEm: em('2026-12-04T12:01:00.000Z') })
+    expect(aposFalha(1, base.agora, { esperaPedidaSegundos: 300 })).toEqual({ status: 'pendente', proximaTentativaEm: em('2026-12-04T12:05:00.000Z') })
+    expect(aposFalha(1, base.agora, { esperaPedidaSegundos: 5 })).toEqual({ status: 'pendente', proximaTentativaEm: em('2026-12-04T12:01:00.000Z') })
+  })
+
+  it('falha definitiva (ex.: token recusado) não tem nova tentativa', () => {
+    expect(aposFalha(1, base.agora, { definitiva: true })).toEqual({ status: 'falhou' })
   })
 
   it(`falha de vez na ${MAX_TENTATIVAS}ª tentativa`, () => {
@@ -98,5 +104,29 @@ describe('vencimento', () => {
   it('usa a nova tentativa quando existe', () => {
     expect(venceEm('2026-12-04T10:00:00.000Z', null)).toBe('2026-12-04T10:00:00.000Z')
     expect(venceEm('2026-12-04T10:00:00.000Z', '2026-12-04T11:00:00.000Z')).toBe('2026-12-04T11:00:00.000Z')
+  })
+})
+
+describe('envios em andamento (outra passada, outro processo)', () => {
+  it('contam como tentativa agora: o próximo item do assinante espera o intervalo', () => {
+    expect(decidirEnvio({ ...base, emAndamento: 1 })).toEqual({ acao: 'aguardar', proximaTentativaEm: em('2026-12-04T12:01:00.000Z') })
+  })
+
+  it('contam no limite do dia', () => {
+    expect(decidirEnvio({ ...base, intervaloMinimoSegundos: 0, sucessosHoje: 19, emAndamento: 1 }).acao).toBe('limite')
+    expect(decidirEnvio({ ...base, intervaloMinimoSegundos: 0, sucessosHoje: 18, emAndamento: 1 }).acao).toBe('enviar')
+  })
+})
+
+describe('horário do agendamento e trava', () => {
+  it('aceita agora e o futuro, tolera 60 s de diferença de relógio e recusa o passado', () => {
+    expect(validarHorarioAgendado(base.agora, base.agora)).toBeNull()
+    expect(validarHorarioAgendado(em('2026-12-04T11:59:00.000Z'), base.agora)).toBeNull()
+    expect(validarHorarioAgendado(em('2026-12-04T11:58:59.000Z'), base.agora)).toBe('Escolha um horário a partir de agora.')
+    expect(validarHorarioAgendado(new Date('x'), base.agora)).toBe('Informe uma data e hora válidas.')
+  })
+
+  it('a trava vale 5 minutos', () => {
+    expect(travaValeAte(base.agora).toISOString()).toBe('2026-12-04T12:05:00.000Z')
   })
 })

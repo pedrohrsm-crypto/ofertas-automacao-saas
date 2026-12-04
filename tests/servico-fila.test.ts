@@ -6,7 +6,16 @@ import type { Banco } from '@/db/cliente'
 import { semear } from '@/db/seed'
 import { agendamentos, assinantes, canais, envios, ofertas, planos } from '@/db/schema'
 import type { TipoCanal } from '@/dominio/canais'
-import { agendarEnvio, cancelarAgendamento, ErroFila, MENSAGEM_CANAL_INATIVO, MENSAGEM_SEM_TEXTO, processarFila } from '@/servicos/fila'
+import {
+  agendarEnvio,
+  cancelarAgendamento,
+  ErroFila,
+  MENSAGEM_CANAL_INATIVO,
+  MENSAGEM_ENVIO_INTERROMPIDO,
+  MENSAGEM_SEM_TEXTO,
+  processarFila,
+  type OpcoesProcessamento,
+} from '@/servicos/fila'
 import { bancoDeTeste } from './apoio'
 
 const AGORA = new Date('2026-12-04T12:00:00.000Z')
@@ -66,6 +75,9 @@ function adaptadorQueAnota(ordem: string[], resultado: Partial<ResultadoEnvio> =
 }
 
 let banco: Banco
+/** Uma passada com o relógio parado em `agora`. */
+const passar = (agora: Date, opcoes: OpcoesProcessamento = {}) => processarFila(banco, { relogio: () => agora, ...opcoes })
+
 beforeEach(() => {
   banco = bancoDeTeste()
 })
@@ -104,10 +116,10 @@ describe('agendarEnvio e cancelarAgendamento', () => {
     cancelarAgendamento(banco, c.assinanteId, b.id)
     expect(lerAgendamento(banco, b.id).status).toBe('cancelado')
 
-    await processarFila(banco, AGORA, { escolherAdaptador: adaptadorQueAnota([]) })
+    await passar(AGORA, { escolherAdaptador: adaptadorQueAnota([]) })
     expect(() => cancelarAgendamento(banco, c.assinanteId, a.id)).toThrow(/pendentes/)
     // Cancelado não volta a ser processado.
-    await processarFila(banco, depois(3600), { escolherAdaptador: adaptadorQueAnota([]) })
+    await passar(depois(3600), { escolherAdaptador: adaptadorQueAnota([]) })
     expect(lerAgendamento(banco, b.id).status).toBe('cancelado')
   })
 })
@@ -123,7 +135,7 @@ describe('processarFila', () => {
     banco.update(agendamentos).set({ agendadoPara: depois(-60).toISOString() }).where(eq(agendamentos.id, cedo.id)).run()
     const futuro = agendar(c, 600)
 
-    const resumo = await processarFila(banco, AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })
+    const resumo = await passar(AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })
 
     expect(ordem).toEqual(['@canal_demo', '+55 11 90000-0000'])
     expect(resumo).toMatchObject({ vencidos: 2, enviados: 2 })
@@ -138,15 +150,15 @@ describe('processarFila', () => {
     const b = agendar(c, 0)
     const ordem: string[] = []
 
-    const r1 = await processarFila(banco, AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })
+    const r1 = await passar(AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })
     expect(r1).toMatchObject({ enviados: 1, adiadosPorIntervalo: 1 })
     expect(lerAgendamento(banco, a.id).status).toBe('enviado')
     expect(lerAgendamento(banco, b.id)).toMatchObject({ status: 'pendente', tentativas: 0, proximaTentativaEm: depois(60).toISOString() })
     expect(enviosDe(banco, b.id)).toEqual([])
 
     // Antes do horário empurrado, nada sai; no horário, sai.
-    expect((await processarFila(banco, depois(30), { escolherAdaptador: adaptadorQueAnota(ordem) })).vencidos).toBe(0)
-    expect(await processarFila(banco, depois(60), { escolherAdaptador: adaptadorQueAnota(ordem) })).toMatchObject({ enviados: 1 })
+    expect((await passar(depois(30), { escolherAdaptador: adaptadorQueAnota(ordem) })).vencidos).toBe(0)
+    expect(await passar(depois(60), { escolherAdaptador: adaptadorQueAnota(ordem) })).toMatchObject({ enviados: 1 })
     expect(ordem).toHaveLength(2)
   })
 
@@ -155,22 +167,22 @@ describe('processarFila', () => {
     const outro = montar(banco, { limite: 10, intervalo: 600 }, 'outro@exemplo.com')
     agendar(c, 0)
     agendar(outro, 0)
-    expect(await processarFila(banco, AGORA, { escolherAdaptador: adaptadorQueAnota([]) })).toMatchObject({ enviados: 2, adiadosPorIntervalo: 0 })
+    expect(await passar(AGORA, { escolherAdaptador: adaptadorQueAnota([]) })).toMatchObject({ enviados: 2, adiadosPorIntervalo: 0 })
   })
 
   it('limite diário: no limite, adia para o próximo dia UTC e grava um envio "limite"; no dia seguinte, envia', async () => {
     const c = montar(banco, { limite: 2, intervalo: 0 })
     const ids = [agendar(c, 0), agendar(c, 0), agendar(c, 0)].map((a) => a.id)
 
-    const r = await processarFila(banco, AGORA, { escolherAdaptador: adaptadorQueAnota([]) })
+    const r = await passar(AGORA, { escolherAdaptador: adaptadorQueAnota([]) })
     expect(r).toMatchObject({ enviados: 2, adiadosPorLimite: 1 })
     expect(lerAgendamento(banco, ids[2]!)).toMatchObject({ status: 'pendente', tentativas: 0, proximaTentativaEm: '2026-12-05T00:00:00.000Z' })
     expect(enviosDe(banco, ids[2]!)).toEqual([expect.objectContaining({ status: 'limite', modo: 'simulado' })])
 
     // Ainda no mesmo dia: não vence de novo (e não duplica o registro de limite).
-    expect((await processarFila(banco, new Date('2026-12-04T23:59:59.000Z'), { escolherAdaptador: adaptadorQueAnota([]) })).vencidos).toBe(0)
+    expect((await passar(new Date('2026-12-04T23:59:59.000Z'), { escolherAdaptador: adaptadorQueAnota([]) })).vencidos).toBe(0)
     // Virada do dia UTC: a contagem zera e o item sai.
-    const virada = await processarFila(banco, new Date('2026-12-05T00:00:00.000Z'), { escolherAdaptador: adaptadorQueAnota([]) })
+    const virada = await passar(new Date('2026-12-05T00:00:00.000Z'), { escolherAdaptador: adaptadorQueAnota([]) })
     expect(virada).toMatchObject({ enviados: 1, adiadosPorLimite: 0 })
     expect(enviosDe(banco, ids[2]!).map((e) => e.status)).toEqual(['limite', 'sucesso'])
   })
@@ -181,7 +193,7 @@ describe('processarFila', () => {
     agendar(c, 0, falha.id)
     const ok = agendar(c, 0)
     const simulado = (tipo: TipoCanal) => criarAdaptadorSimulado(tipo)
-    const r = await processarFila(banco, AGORA, { escolherAdaptador: simulado })
+    const r = await passar(AGORA, { escolherAdaptador: simulado })
     expect(r).toMatchObject({ enviados: 1, falhasComNovaTentativa: 1, adiadosPorLimite: 0 })
     expect(lerAgendamento(banco, ok.id).status).toBe('enviado')
   })
@@ -192,25 +204,25 @@ describe('processarFila', () => {
     const a = agendar(c, 0)
     const simulado = { escolherAdaptador: (tipo: TipoCanal) => criarAdaptadorSimulado(tipo) }
 
-    expect(await processarFila(banco, AGORA, simulado)).toMatchObject({ falhasComNovaTentativa: 1 })
+    expect(await passar(AGORA, simulado)).toMatchObject({ falhasComNovaTentativa: 1 })
     expect(lerAgendamento(banco, a.id)).toMatchObject({ status: 'pendente', tentativas: 1, proximaTentativaEm: depois(60).toISOString() })
     expect(lerAgendamento(banco, a.id).erro).toContain('Falha simulada')
 
-    expect(await processarFila(banco, depois(60), simulado)).toMatchObject({ falhasComNovaTentativa: 1 })
+    expect(await passar(depois(60), simulado)).toMatchObject({ falhasComNovaTentativa: 1 })
     expect(lerAgendamento(banco, a.id)).toMatchObject({ status: 'pendente', tentativas: 2, proximaTentativaEm: depois(180).toISOString() })
 
-    expect(await processarFila(banco, depois(180), simulado)).toMatchObject({ falhasFinais: 1 })
+    expect(await passar(depois(180), simulado)).toMatchObject({ falhasFinais: 1 })
     expect(lerAgendamento(banco, a.id)).toMatchObject({ status: 'falhou', tentativas: 3, proximaTentativaEm: null })
     expect(enviosDe(banco, a.id).map((e) => e.status)).toEqual(['erro', 'erro', 'erro'])
 
     // Falhou de vez: não volta para a fila.
-    expect((await processarFila(banco, depois(10_000), simulado)).vencidos).toBe(0)
+    expect((await passar(depois(10_000), simulado)).vencidos).toBe(0)
   })
 
   it('usa a espera pedida pelo canal (429) quando é maior que a exponencial', async () => {
     const c = montar(banco, { limite: 10, intervalo: 0 })
     const a = agendar(c, 0)
-    await processarFila(banco, AGORA, { escolherAdaptador: adaptadorQueAnota([], { ok: false, erro: 'HTTP 429', esperarSegundos: 300, idExterno: undefined }) })
+    await passar(AGORA, { escolherAdaptador: adaptadorQueAnota([], { ok: false, erro: 'HTTP 429', esperarSegundos: 300, idExterno: undefined }) })
     expect(lerAgendamento(banco, a.id)).toMatchObject({ status: 'pendente', proximaTentativaEm: depois(300).toISOString() })
   })
 
@@ -219,13 +231,13 @@ describe('processarFila', () => {
     const a = agendar(c, 0)
     banco.update(canais).set({ ativo: false }).where(eq(canais.id, c.canalId)).run()
     const ordem: string[] = []
-    expect(await processarFila(banco, AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })).toMatchObject({ falhasFinais: 1 })
+    expect(await passar(AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })).toMatchObject({ falhasFinais: 1 })
     expect(lerAgendamento(banco, a.id)).toMatchObject({ status: 'falhou', erro: MENSAGEM_CANAL_INATIVO })
 
     banco.update(canais).set({ ativo: true }).where(eq(canais.id, c.canalId)).run()
     const b = agendar(c, 0)
     banco.update(ofertas).set({ textoGerado: null }).where(eq(ofertas.id, c.ofertaId)).run()
-    await processarFila(banco, AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })
+    await passar(AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })
     expect(lerAgendamento(banco, b.id)).toMatchObject({ status: 'falhou', erro: MENSAGEM_SEM_TEXTO })
     expect(ordem).toEqual([])
   })
@@ -241,7 +253,7 @@ describe('processarFila', () => {
         throw new Error('defeito')
       },
     })
-    await processarFila(banco, AGORA, { escolherAdaptador: quebrado })
+    await passar(AGORA, { escolherAdaptador: quebrado })
     expect(lerAgendamento(banco, a.id)).toMatchObject({ status: 'pendente', tentativas: 1, erro: 'Falha inesperada no adaptador do canal.' })
     expect(erroConsole).toHaveBeenCalledTimes(1)
     erroConsole.mockRestore()
@@ -253,7 +265,7 @@ describe('processarFila', () => {
     const ordem: string[] = []
     const opcoes = { escolherAdaptador: adaptadorQueAnota(ordem) }
 
-    const [r1, r2] = await Promise.all([processarFila(banco, AGORA, opcoes), processarFila(banco, AGORA, opcoes)])
+    const [r1, r2] = await Promise.all([passar(AGORA, opcoes), passar(AGORA, opcoes)])
 
     expect(ordem).toHaveLength(5)
     expect(r1.enviados + r2.enviados).toBe(5)
@@ -267,10 +279,85 @@ describe('processarFila', () => {
     const ordem: string[] = []
     const opcoes = { escolherAdaptador: adaptadorQueAnota(ordem) }
 
-    const [r1, r2] = await Promise.all([processarFila(banco, AGORA, opcoes), processarFila(banco, AGORA, opcoes)])
+    const [r1, r2] = await Promise.all([passar(AGORA, opcoes), passar(AGORA, opcoes)])
 
     expect(ordem).toHaveLength(1)
     expect(r1.enviados + r2.enviados).toBe(1)
+  })
+
+  it('falha definitiva do canal (token recusado): falha já na 1ª tentativa', async () => {
+    const c = montar(banco, { limite: 10, intervalo: 0 })
+    const a = agendar(c, 0)
+    await passar(AGORA, { escolherAdaptador: adaptadorQueAnota([], { ok: false, erro: 'HTTP 401', definitivo: true, idExterno: undefined }) })
+    expect(lerAgendamento(banco, a.id)).toMatchObject({ status: 'falhou', tentativas: 1, erro: 'HTTP 401' })
+  })
+
+  it('item em envio por outro processo conta para o assinante: o seguinte espera o intervalo', async () => {
+    const c = montar(banco, { limite: 100, intervalo: 60 })
+    const emOutroProcesso = agendar(c, 0)
+    banco
+      .update(agendamentos)
+      .set({ status: 'enviando', proximaTentativaEm: depois(300).toISOString() })
+      .where(eq(agendamentos.id, emOutroProcesso.id))
+      .run()
+    const b = agendar(c, 0)
+    const ordem: string[] = []
+    expect(await passar(AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })).toMatchObject({ enviados: 0, adiadosPorIntervalo: 1, interrompidos: 0 })
+    expect(lerAgendamento(banco, b.id).proximaTentativaEm).toBe(depois(60).toISOString())
+    expect(ordem).toEqual([])
+  })
+
+  it('trava vencida (processo parou no meio do envio): vira "falhou" sem reenviar', async () => {
+    const c = montar(banco, { limite: 100, intervalo: 0 })
+    const a = agendar(c, 0)
+    banco.update(agendamentos).set({ status: 'enviando', proximaTentativaEm: depois(-1).toISOString() }).where(eq(agendamentos.id, a.id)).run()
+    const ordem: string[] = []
+    expect(await passar(AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })).toMatchObject({ interrompidos: 1, enviados: 0 })
+    expect(lerAgendamento(banco, a.id)).toMatchObject({ status: 'falhou', erro: MENSAGEM_ENVIO_INTERROMPIDO, proximaTentativaEm: null })
+    expect(ordem).toEqual([])
+  })
+
+  it('o item travado guarda o prazo da trava e o envio registrado o limpa', async () => {
+    const c = montar(banco, { limite: 100, intervalo: 0 })
+    const a = agendar(c, 0)
+    let prazoDuranteEnvio: string | null = null
+    const espiao = (tipo: TipoCanal): AdaptadorCanal => ({
+      tipo,
+      modo: 'simulado',
+      async enviar() {
+        prazoDuranteEnvio = lerAgendamento(banco, a.id).proximaTentativaEm
+        return { ok: true, idExterno: 'x', modo: 'simulado' }
+      },
+    })
+    await passar(AGORA, { escolherAdaptador: espiao })
+    expect(prazoDuranteEnvio).toBe(depois(300).toISOString())
+    expect(lerAgendamento(banco, a.id)).toMatchObject({ status: 'enviado', proximaTentativaEm: null })
+  })
+
+  it('sem relógio injetado, registra a hora real de cada envio (envio lento não antecipa o seguinte)', async () => {
+    const c = montar(banco, { limite: 100, intervalo: 0 })
+    const a = agendar(c, 0)
+    const lento = (tipo: TipoCanal): AdaptadorCanal => ({
+      tipo,
+      modo: 'simulado',
+      enviar: () => new Promise((resolver) => setTimeout(() => resolver({ ok: true, idExterno: 'x', modo: 'simulado' }), 30)),
+    })
+    const antes = Date.now()
+    await processarFila(banco, { escolherAdaptador: lento })
+    const [envio] = enviosDe(banco, a.id)
+    expect(new Date(envio!.criadoEm).getTime()).toBeGreaterThanOrEqual(antes + 25)
+  })
+
+  it('adaptador indisponível: o item volta para a fila sem contar tentativa e o erro sobe', async () => {
+    const c = montar(banco, { limite: 100, intervalo: 0 })
+    const a = agendar(c, 0)
+    const registro = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const semAdaptador = () => {
+      throw new Error('configuração inválida')
+    }
+    await expect(passar(AGORA, { escolherAdaptador: semAdaptador })).rejects.toThrow('configuração inválida')
+    expect(lerAgendamento(banco, a.id)).toMatchObject({ status: 'pendente', tentativas: 0, proximaTentativaEm: null })
+    registro.mockRestore()
   })
 
   it('trava: item já em "enviando" (pego por outro processo) não é enviado de novo', async () => {
@@ -278,7 +365,7 @@ describe('processarFila', () => {
     const a = agendar(c, 0)
     banco.update(agendamentos).set({ status: 'enviando' }).where(eq(agendamentos.id, a.id)).run()
     const ordem: string[] = []
-    expect(await processarFila(banco, AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })).toMatchObject({ vencidos: 0, enviados: 0 })
+    expect(await passar(AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })).toMatchObject({ vencidos: 0, enviados: 0 })
     expect(ordem).toEqual([])
   })
 
@@ -288,7 +375,7 @@ describe('processarFila', () => {
     const simulado = { escolherAdaptador: (tipo: TipoCanal) => criarAdaptadorSimulado(tipo) }
 
     const inicio = performance.now()
-    const resumo = await processarFila(banco, AGORA, simulado)
+    const resumo = await passar(AGORA, simulado)
     const ms = performance.now() - inicio
 
     expect(resumo.enviados).toBe(20)
@@ -303,8 +390,8 @@ describe('fila do seed', () => {
     const simulado = { escolherAdaptador: (tipo: TipoCanal) => criarAdaptadorSimulado(tipo) }
     const tresHoras = depois(3 * 3600)
 
-    expect(await processarFila(banco, tresHoras, simulado)).toMatchObject({ vencidos: 2, enviados: 1, adiadosPorIntervalo: 1 })
-    expect(await processarFila(banco, new Date(tresHoras.getTime() + 10_000), simulado)).toMatchObject({ vencidos: 1, enviados: 1 })
+    expect(await passar(tresHoras, simulado)).toMatchObject({ vencidos: 2, enviados: 1, adiadosPorIntervalo: 1 })
+    expect(await passar(new Date(tresHoras.getTime() + 10_000), simulado)).toMatchObject({ vencidos: 1, enviados: 1 })
     const status = banco.select({ s: agendamentos.status }).from(agendamentos).all().map((a) => a.s)
     expect(status.filter((s) => s === 'pendente')).toEqual([])
     expect(status.filter((s) => s === 'cancelado')).toHaveLength(1)

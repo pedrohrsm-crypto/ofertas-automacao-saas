@@ -29,7 +29,7 @@ function descricao(texto: string | undefined): string {
 export function criarAdaptadorTelegram(config: ConfigTelegram): AdaptadorCanal {
   const timeoutMs = config.timeoutMs ?? TIMEOUT_TELEGRAM_MS
   const chamar = config.fetchImpl ?? fetch
-  const falha = (erro: string, esperarSegundos?: number): ResultadoEnvio => ({ ok: false, erro, esperarSegundos, modo: 'real' })
+  const falha = (erro: string, extra: Pick<ResultadoEnvio, 'esperarSegundos' | 'definitivo'> = {}): ResultadoEnvio => ({ ok: false, erro, ...extra, modo: 'real' })
 
   return {
     tipo: 'telegram',
@@ -44,30 +44,49 @@ export function criarAdaptadorTelegram(config: ConfigTelegram): AdaptadorCanal {
           body: JSON.stringify({ chat_id: mensagem.destino, text: mensagem.texto }),
           signal: controle.signal,
         })
-        const lido = esquemaResposta.safeParse(await resposta.json())
-        const corpo = lido.success ? lido.data : undefined
+        // O status manda; o corpo pode nem ser JSON (página de erro de um proxy, por exemplo).
+        const corpo = lerCorpo(await resposta.text())
 
         if (resposta.ok && corpo?.ok && corpo.result) {
           return { ok: true, idExterno: String(corpo.result.message_id), modo: 'real' }
         }
         if (resposta.status === 401 || resposta.status === 404) {
-          return falha(`O Telegram recusou o token do bot (HTTP ${resposta.status}). Confira o TELEGRAM_BOT_TOKEN.`)
+          return falha(`O Telegram recusou o token do bot (HTTP ${resposta.status}). Confira o TELEGRAM_BOT_TOKEN.`, { definitivo: true })
         }
         if (resposta.status === 429) {
           const espera = corpo?.parameters?.retry_after
-          return falha(`O Telegram pediu para esperar antes de enviar de novo (HTTP 429${espera ? `, ${espera} s` : ''}).`, espera)
+          return falha(`O Telegram pediu para esperar antes de enviar de novo (HTTP 429${espera ? `, ${espera} s` : ''}).`, { esperarSegundos: espera })
         }
+        if (resposta.status === 400 || resposta.status === 403) {
+          // Chat inexistente, bot fora do canal ou sem permissão: tentar de novo não resolve.
+          return falha(`O Telegram recusou o envio (HTTP ${resposta.status}).${descricao(corpo?.description)}`, { definitivo: true })
+        }
+        if (resposta.ok) return falha('O Telegram devolveu uma resposta fora do formato esperado.')
         return falha(`O Telegram recusou o envio (HTTP ${resposta.status}).${descricao(corpo?.description)}`)
       } catch (erro) {
         if (controle.signal.aborted) return falha(`O Telegram não respondeu em ${Math.round(timeoutMs / 1000)} s.`)
-        if (erro instanceof SyntaxError) return falha('O Telegram devolveu uma resposta que não é JSON.')
-        // A mensagem original pode citar a URL (que tem o token): fica de fora.
+        // A mensagem original pode citar a URL (que tem o token): registra só o tipo e o código da causa.
+        const causa = erro instanceof Error && erro.cause instanceof Error ? ` (${(erro.cause as Error & { code?: string }).code ?? erro.cause.name})` : ''
+        console.error(`Telegram: falha de rede ao enviar: ${erro instanceof Error ? erro.name : typeof erro}${causa}`)
         return falha('Não foi possível falar com o Telegram (falha de rede).')
       } finally {
         clearTimeout(relogio)
       }
     },
   }
+}
+
+/** Corpo da Bot API, ou `undefined` quando não é JSON no formato esperado. */
+function lerCorpo(texto: string): z.infer<typeof esquemaResposta> | undefined {
+  let json: unknown
+  try {
+    json = JSON.parse(texto)
+  } catch (erro) {
+    if (erro instanceof SyntaxError) return undefined
+    throw erro
+  }
+  const lido = esquemaResposta.safeParse(json)
+  return lido.success ? lido.data : undefined
 }
 
 /** Telegram sem token: simulado, como os demais canais. */
