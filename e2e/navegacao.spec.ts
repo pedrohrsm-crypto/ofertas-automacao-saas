@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const TELAS = [
-  { rotulo: 'Painel', caminho: '/', titulo: 'Painel', emConstrucao: true },
-  { rotulo: 'Ofertas', caminho: '/ofertas', titulo: 'Ofertas', emConstrucao: false },
-  { rotulo: 'Canais', caminho: '/canais', titulo: 'Canais', emConstrucao: false },
-  { rotulo: 'Agendamentos', caminho: '/agendamentos', titulo: 'Agendamentos', emConstrucao: true },
-  { rotulo: 'Histórico', caminho: '/historico', titulo: 'Histórico', emConstrucao: true },
+  { rotulo: 'Painel', caminho: '/', titulo: 'Painel' },
+  { rotulo: 'Ofertas', caminho: '/ofertas', titulo: 'Ofertas' },
+  { rotulo: 'Canais', caminho: '/canais', titulo: 'Canais' },
+  { rotulo: 'Agendamentos', caminho: '/agendamentos', titulo: 'Agendamentos' },
+  { rotulo: 'Histórico', caminho: '/historico', titulo: 'Histórico' },
 ] as const
 
 async function semRolagemHorizontal(page: Page) {
@@ -31,8 +31,8 @@ test('navega pelas 5 telas pelo menu, sem rolagem horizontal', async ({ page }) 
     await expect(page).toHaveURL(tela.caminho)
     await expect(page.getByRole('heading', { level: 1, name: tela.titulo })).toBeVisible()
     await expect(menu.getByRole('link', { name: tela.rotulo, exact: true })).toHaveAttribute('aria-current', 'page')
-    // Ofertas e canais já têm conteúdo (lista do seed); as demais ainda mostram o estado vazio.
-    if (tela.emConstrucao) await expect(page.locator('.estado-vazio')).toBeVisible()
+    // Nenhuma tela ficou "em construção": o seed enche todas.
+    await expect(page.getByText('em construção')).toHaveCount(0)
     await semRolagemHorizontal(page)
   }
 })

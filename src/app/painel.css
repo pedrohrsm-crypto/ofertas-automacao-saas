@@ -1,0 +1,321 @@
+/* Estilos do painel, dos agendamentos e do histórico. Cores por token (globals.css, par claro/escuro); tamanhos em rem. */
+.pn-secao {
+  margin: 0 0 var(--espaco-8);
+}
+
+.pn-secao h2 {
+  margin: 0 0 var(--espaco-3);
+  font-size: 1.25rem;
+}
+
+.pn-grade {
+  display: grid;
+  gap: var(--espaco-6) var(--espaco-8);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.pn-cartao {
+  padding: var(--espaco-4);
+  border: var(--borda) solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.pn-cartao p {
+  margin: 0;
+}
+
+.pn-numero {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pn-meta {
+  color: var(--cor-texto-suave);
+  font-size: 0.9375rem;
+}
+
+.pn-barra {
+  appearance: none;
+  width: 100%;
+  height: 0.75rem;
+  border: var(--borda) solid var(--cor-borda);
+  border-radius: 62.4375rem;
+  background: var(--cor-fundo);
+  overflow: hidden;
+}
+
+.pn-barra::-webkit-progress-bar {
+  background: var(--cor-fundo);
+}
+
+.pn-barra::-webkit-progress-value {
+  background: var(--cor-destaque);
+}
+
+.pn-barra::-moz-progress-bar {
+  background: var(--cor-destaque);
+}
+
+.pn-atalhos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.pn-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.pn-item {
+  padding: var(--espaco-4);
+  border: var(--borda) solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.pn-item h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.pn-item p {
+  margin: 0;
+}
+
+.pn-selo {
+  display: inline-block;
+  padding: 0 var(--espaco-2);
+  border-radius: 62.4375rem;
+  border: var(--borda) solid var(--cor-borda);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.pn-selo-ok {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso-texto);
+  border-color: transparent;
+}
+
+.pn-selo-atencao {
+  background: var(--cor-atencao-fundo);
+  color: var(--cor-atencao-texto);
+  border-color: transparent;
+}
+
+.pn-selo-erro {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro-texto);
+  border-color: transparent;
+}
+
+.pn-botao {
+  display: inline-block;
+  padding: var(--espaco-2) var(--espaco-4);
+  min-height: 2.75rem;
+  border: var(--borda) solid var(--cor-destaque);
+  border-radius: var(--raio);
+  background: var(--cor-destaque);
+  color: var(--cor-destaque-texto);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  justify-self: start;
+}
+
+.pn-botao:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.pn-botao-secundario {
+  background: transparent;
+  color: var(--cor-destaque);
+}
+
+.pn-botao-perigo {
+  background: var(--cor-perigo);
+  border-color: var(--cor-perigo);
+  color: var(--cor-perigo-texto);
+}
+
+.pn-aviso {
+  margin: 0;
+  padding: var(--espaco-3);
+  border-radius: var(--raio);
+}
+
+.pn-aviso-erro {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro-texto);
+}
+
+.pn-aviso-sucesso {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso-texto);
+}
+
+.pn-aviso-atencao {
+  background: var(--cor-atencao-fundo);
+  color: var(--cor-atencao-texto);
+}
+
+.pn-formulario {
+  display: grid;
+  gap: var(--espaco-4);
+  max-width: 40rem;
+}
+
+.pn-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-4);
+}
+
+.pn-campo {
+  display: grid;
+  gap: var(--espaco-1);
+  flex: 1 1 12rem;
+  max-width: 20rem;
+}
+
+.pn-campo label,
+.pn-grupo legend {
+  font-weight: 600;
+}
+
+.pn-campo select,
+.pn-campo input {
+  width: 100%;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: var(--borda) solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  min-height: 2.75rem;
+}
+
+.pn-grupo {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: var(--borda) solid var(--cor-borda);
+  border-radius: var(--raio);
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.pn-opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 2.75rem;
+}
+
+.pn-opcao input {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+.pn-opcao-campo {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.pn-previa {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border-left: 0.25rem solid var(--cor-borda);
+  background: var(--cor-fundo);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pn-paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin: var(--espaco-4) 0 0;
+}
+
+.pn-excluir summary {
+  cursor: pointer;
+  color: var(--cor-perigo);
+  font-weight: 600;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.pn-tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pn-tabela th,
+.pn-tabela td {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: var(--borda) solid var(--cor-borda);
+  text-align: left;
+  vertical-align: top;
+}
+
+.pn-tabela th {
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Celular: cada linha da tabela vira um cartão, com o rótulo da coluna antes do valor (sem rolagem horizontal). */
+@media (max-width: 48rem) {
+  .pn-tabela,
+  .pn-tabela tbody,
+  .pn-tabela tr,
+  .pn-tabela td {
+    display: block;
+  }
+
+  .pn-tabela thead {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pn-tabela tr {
+    margin: 0 0 var(--espaco-3);
+    border: var(--borda) solid var(--cor-borda);
+    border-radius: var(--raio);
+    background: var(--cor-superficie);
+  }
+
+  .pn-tabela td {
+    border-bottom: 0;
+  }
+
+  .pn-tabela td::before {
+    content: attr(data-rotulo);
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--cor-texto-suave);
+  }
+}

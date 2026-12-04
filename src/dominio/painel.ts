@@ -146,6 +146,14 @@ export function paginar(total: number, paginaPedida: number, porPagina: number):
   return { pagina, totalPaginas, deslocamento: (pagina - 1) * porPagina }
 }
 
+/** "?canal=3&status=erro" (só o que tem valor); vazio quando não há filtro. Para links de filtro e de página. */
+export function consultaDaUrl(params: Record<string, string | number | undefined>): string {
+  const busca = new URLSearchParams()
+  for (const [chave, valor] of Object.entries(params)) if (valor !== undefined && valor !== '') busca.set(chave, String(valor))
+  const texto = busca.toString()
+  return texto === '' ? '' : `?${texto}`
+}
+
 // ---------------------------------------------------------------- resumo do "Processar fila agora"
 
 /** Mesmos campos de `ResumoProcessamento` (serviço da fila); estrutural para o domínio não importar o serviço. */

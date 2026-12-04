@@ -74,8 +74,7 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
         />
       </section>
 
-      {/* Ponto de extensão da F4: "Agendar envio". */}
-      <SecaoAgendamento ofertaId={oferta.id} />
+      <SecaoAgendamento ofertaId={oferta.id} textoSalvo={oferta.textoGerado} />
 
       <section className="of-secao" aria-labelledby="titulo-excluir">
         <h2 id="titulo-excluir">Excluir</h2>

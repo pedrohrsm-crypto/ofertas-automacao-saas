@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { STATUS_AGENDAMENTO, STATUS_ENVIO } from '@/db/schema'
 import {
+  consultaDaUrl,
   descreverResumoFila,
   formatarDataHora,
   formatarHora,
@@ -127,5 +128,14 @@ describe('descreverResumoFila', () => {
 
   it('itens que outra passada pegou primeiro não somem', () => {
     expect(descreverResumoFila({ ...zero, vencidos: 2, enviados: 1, ignorados: 1 })).toBe('1 envio concluído. 1 já estava sendo tratado por outra passada.')
+  })
+})
+
+describe('consultaDaUrl', () => {
+  it('monta só com o que tem valor e escapa', () => {
+    expect(consultaDaUrl({})).toBe('')
+    expect(consultaDaUrl({ canal: undefined, status: '' })).toBe('')
+    expect(consultaDaUrl({ canal: 3, status: 'erro', pagina: 2 })).toBe('?canal=3&status=erro&pagina=2')
+    expect(consultaDaUrl({ status: 'a&b=c' })).toBe('?status=a%26b%3Dc')
   })
 })
