@@ -1,0 +1,214 @@
+/* Estilos da tela de ofertas. Cores por token, com par claro/escuro; tamanhos em rem. */
+:root {
+  --cor-erro-fundo: #fdecec;
+  --cor-erro-texto: #8a1c1c;
+  --cor-sucesso-fundo: #e5f5e8;
+  --cor-sucesso-texto: #17562a;
+  --cor-atencao-fundo: #fff2cc;
+  --cor-atencao-texto: #5c4300;
+  --cor-perigo: #b3261e;
+  --cor-perigo-texto: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor-erro-fundo: #3a1414;
+    --cor-erro-texto: #ffb4b4;
+    --cor-sucesso-fundo: #12301b;
+    --cor-sucesso-texto: #a8e6b8;
+    --cor-atencao-fundo: #4a3a0a;
+    --cor-atencao-texto: #ffe9a8;
+    --cor-perigo: #ff8a80;
+    --cor-perigo-texto: #2a0b08;
+  }
+}
+
+.of-secao {
+  margin: 0 0 var(--espaco-8);
+}
+
+.of-secao h2 {
+  margin: 0 0 var(--espaco-3);
+  font-size: 1.25rem;
+}
+
+.of-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-6);
+}
+
+.of-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.of-item {
+  padding: var(--espaco-4);
+  border: var(--borda) solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.of-item h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.of-item p {
+  margin: 0;
+}
+
+.of-meta {
+  color: var(--cor-texto-suave);
+  font-size: 0.9375rem;
+}
+
+.of-preco-antigo {
+  text-decoration: line-through;
+  color: var(--cor-texto-suave);
+}
+
+.of-selo {
+  display: inline-block;
+  padding: 0 var(--espaco-2);
+  border-radius: 62.4375rem;
+  border: var(--borda) solid var(--cor-borda);
+  font-size: 0.8125rem;
+}
+
+.of-formulario {
+  display: grid;
+  gap: var(--espaco-4);
+  max-width: 40rem;
+}
+
+.of-campo {
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.of-campo label {
+  font-weight: 600;
+}
+
+.of-campo input,
+.of-campo textarea,
+.of-campo select {
+  width: 100%;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: var(--borda) solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  min-height: 2.75rem;
+}
+
+.of-campo [aria-invalid='true'] {
+  border-color: var(--cor-erro-texto);
+}
+
+.of-ajuda {
+  color: var(--cor-texto-suave);
+  font-size: 0.875rem;
+}
+
+.of-erro {
+  color: var(--cor-erro-texto);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.of-aviso {
+  margin: 0;
+  padding: var(--espaco-3);
+  border-radius: var(--raio);
+}
+
+.of-aviso-erro {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro-texto);
+}
+
+.of-aviso-sucesso {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso-texto);
+}
+
+.of-aviso-atencao {
+  background: var(--cor-atencao-fundo);
+  color: var(--cor-atencao-texto);
+}
+
+.of-botao {
+  display: inline-block;
+  padding: var(--espaco-2) var(--espaco-4);
+  min-height: 2.75rem;
+  border: var(--borda) solid var(--cor-destaque);
+  border-radius: var(--raio);
+  background: var(--cor-destaque);
+  color: var(--cor-destaque-texto);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  justify-self: start;
+}
+
+.of-botao:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.of-botao-secundario {
+  background: transparent;
+  color: var(--cor-destaque);
+}
+
+.of-botao-perigo {
+  background: var(--cor-perigo);
+  border-color: var(--cor-perigo);
+  color: var(--cor-perigo-texto);
+}
+
+.of-linha-gerar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-4);
+}
+
+.of-linha-gerar .of-campo {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+}
+
+.of-editor {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.of-excluir summary {
+  cursor: pointer;
+  color: var(--cor-perigo);
+  font-weight: 600;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.of-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0 0 var(--espaco-6);
+  color: var(--cor-texto-suave);
+}

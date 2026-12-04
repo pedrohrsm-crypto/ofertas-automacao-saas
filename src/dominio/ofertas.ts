@@ -118,7 +118,7 @@ const preco = (rotulo: string) =>
 
 const urlHttp = (mensagem: string) => z.string().trim().refine(urlHttpValida, mensagem)
 
-const opcional = <T extends z.ZodType<string>>(esquema: T) =>
+const opcional = (esquema: z.ZodType<string, string>) =>
   z
     .string()
     .trim()
