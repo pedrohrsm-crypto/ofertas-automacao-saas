@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, lt, lte, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from 'drizzle-orm'
 import { obterAdaptadorCanal, type AdaptadorCanal, type ResultadoEnvio } from '@/adaptadores/canais'
 import type { Banco } from '@/db/cliente'
 import { conferirLinhas } from '@/db/conferir'
@@ -268,7 +268,8 @@ function recuperarInterrompidos(banco: Banco, agora: Date): number {
   const r = banco
     .update(agendamentos)
     .set({ status: 'falhou', erro: MENSAGEM_ENVIO_INTERROMPIDO, proximaTentativaEm: null })
-    .where(and(eq(agendamentos.status, 'enviando'), lt(agendamentos.proximaTentativaEm, agora.toISOString())))
+    // Sem prazo (travado antes de existir o prazo, ou gravado à mão) também conta como interrompido.
+    .where(and(eq(agendamentos.status, 'enviando'), or(isNull(agendamentos.proximaTentativaEm), lt(agendamentos.proximaTentativaEm, agora.toISOString()))))
     .run()
   return r.changes
 }

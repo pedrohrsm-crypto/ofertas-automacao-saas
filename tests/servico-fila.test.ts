@@ -360,13 +360,22 @@ describe('processarFila', () => {
     registro.mockRestore()
   })
 
-  it('trava: item já em "enviando" (pego por outro processo) não é enviado de novo', async () => {
+  it('trava: item já em "enviando" dentro do prazo (pego por outro processo) não é enviado de novo', async () => {
     const c = montar(banco, { limite: 100, intervalo: 0 })
     const a = agendar(c, 0)
-    banco.update(agendamentos).set({ status: 'enviando' }).where(eq(agendamentos.id, a.id)).run()
+    banco.update(agendamentos).set({ status: 'enviando', proximaTentativaEm: depois(300).toISOString() }).where(eq(agendamentos.id, a.id)).run()
     const ordem: string[] = []
-    expect(await passar(AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })).toMatchObject({ vencidos: 0, enviados: 0 })
+    expect(await passar(AGORA, { escolherAdaptador: adaptadorQueAnota(ordem) })).toMatchObject({ vencidos: 0, enviados: 0, interrompidos: 0 })
+    expect(lerAgendamento(banco, a.id).status).toBe('enviando')
     expect(ordem).toEqual([])
+  })
+
+  it('trava sem prazo (linha antiga) é tratada como interrompida, não fica presa para sempre', async () => {
+    const c = montar(banco, { limite: 100, intervalo: 0 })
+    const a = agendar(c, 0)
+    banco.update(agendamentos).set({ status: 'enviando', proximaTentativaEm: null }).where(eq(agendamentos.id, a.id)).run()
+    expect(await passar(AGORA, { escolherAdaptador: adaptadorQueAnota([]) })).toMatchObject({ interrompidos: 1 })
+    expect(lerAgendamento(banco, a.id)).toMatchObject({ status: 'falhou', erro: MENSAGEM_ENVIO_INTERROMPIDO })
   })
 
   it('desempenho: 20 envios simulados em menos de 2 s', async () => {
