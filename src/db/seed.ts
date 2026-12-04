@@ -1,11 +1,8 @@
 import { eq, sql } from 'drizzle-orm'
 import type { Banco } from './cliente'
 import { conferirLinhas } from './conferir'
+import { EMAIL_ASSINANTE_DEMO, NOME_ASSINANTE_DEMO } from './demo'
 import { agendamentos, assinantes, canais, envios, ofertas, planos } from './schema'
-
-/** Dados 100% fictícios (sem pessoa, marca ou contato reais). */
-export const EMAIL_ASSINANTE_DEMO = 'demo@exemplo.com'
-export const NOME_ASSINANTE_DEMO = 'Assinante Demo'
 
 const PLANOS = [
   { nome: 'Grátis', limiteDiarioEnvios: 20, intervaloMinimoSegundos: 60 },
