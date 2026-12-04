@@ -1,0 +1,35 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import Database from 'better-sqlite3'
+import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
+import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
+import { env } from '@/config/env'
+import * as schema from './schema'
+
+export type Banco = BetterSQLite3Database<typeof schema> & { $client: Database.Database }
+
+export const PASTA_MIGRATIONS = path.resolve(process.cwd(), 'drizzle')
+
+/** Abre um banco SQLite (arquivo ou `:memory:`) com chaves estrangeiras ligadas. */
+export function abrirBanco(caminho: string): Banco {
+  if (caminho !== ':memory:') {
+    fs.mkdirSync(path.dirname(path.resolve(caminho)), { recursive: true })
+  }
+  const conexao = new Database(caminho)
+  conexao.pragma('foreign_keys = ON')
+  if (caminho !== ':memory:') conexao.pragma('journal_mode = WAL')
+  return drizzle(conexao, { schema })
+}
+
+/** Aplica as migrations versionadas em `drizzle/` (as mesmas no app, nos scripts e nos testes). */
+export function aplicarMigrations(banco: Banco): void {
+  migrate(banco, { migrationsFolder: PASTA_MIGRATIONS })
+}
+
+const global = globalThis as typeof globalThis & { __bancoOfertas?: Banco }
+
+/** Banco do app (um por processo; sobrevive ao recarregamento do `next dev`). */
+export function obterBanco(): Banco {
+  global.__bancoOfertas ??= abrirBanco(env().DATABASE_URL)
+  return global.__bancoOfertas
+}
