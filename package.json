@@ -16,7 +16,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/setup.ts migrar",
     "db:seed": "tsx scripts/setup.ts semear",
-    "setup": "tsx scripts/setup.ts"
+    "setup": "tsx scripts/setup.ts",
+    "worker": "tsx scripts/worker.ts"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
