@@ -1,6 +1,7 @@
 import { eq, sql } from 'drizzle-orm'
 import type { Banco } from './cliente'
 import { conferirLinhas } from './conferir'
+import { formatarPrecoBRL } from '@/dominio/ofertas'
 import { EMAIL_ASSINANTE_DEMO, NOME_ASSINANTE_DEMO } from './demo'
 import { agendamentos, assinantes, canais, envios, ofertas, planos } from './schema'
 
@@ -86,14 +87,12 @@ export function semear(banco: Banco, agora: Date = new Date()): ResumoSeed {
     const ofertasCriadas = tx
       .insert(ofertas)
       .values(
-        OFERTAS.map((o, i) => ({
-          ...o,
-          assinanteId: assinante.id,
-          linkAfiliado: `https://loja.example.com/oferta/${i + 1}?afiliado=demo`,
-          imagemUrl: null,
-          criadaEm,
-          atualizadaEm: criadaEm,
-        })),
+        OFERTAS.map((o, i) => {
+          const linkAfiliado = `https://loja.example.com/oferta/${i + 1}?afiliado=demo`
+          // Toda oferta do seed tem agendamento, então tem texto (a fila só envia oferta com texto gerado).
+          const textoGerado = [o.titulo, `De ${formatarPrecoBRL(o.precoOriginalCentavos)} por ${formatarPrecoBRL(o.precoOfertaCentavos)}`, ...(o.cupom ? [`Cupom: ${o.cupom}`] : []), linkAfiliado].join('\n')
+          return { ...o, assinanteId: assinante.id, linkAfiliado, imagemUrl: null, textoGerado, textoProvedor: 'simulado', criadaEm, atualizadaEm: criadaEm }
+        }),
       )
       .returning({ id: ofertas.id })
       .all()
