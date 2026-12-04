@@ -2,7 +2,7 @@
  * O pedido veio de uma página do próprio app?
  * É uma checagem anti-CSRF (impede que outro site faça o navegador da pessoa disparar a rota); não é
  * autenticação: quem monta o cabeçalho `Origin` à mão (curl, script) passa. Não use para proteger dado de usuário.
- * A tela "Processar fila agora" usa server action (o Next confere a origem); esta rota fica para quem chama por HTTP.
+ * A tela "Processar fila agora" usa server action (o Next compara o `Origin` com o host); esta rota fica para quem chama por HTTP.
  *
  * Navegadores mandam `Origin` em todo POST entre sites; aceitamos só quando o host do `Origin`
  * é o mesmo do pedido. Pedido sem `Origin` (curl, outro servidor) é recusado.
