@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { obterBanco, type Banco } from '@/db/cliente'
 import { assinantes, planos, type Assinante, type Plano } from '@/db/schema'
-import { EMAIL_ASSINANTE_DEMO } from '@/db/seed'
+import { EMAIL_ASSINANTE_DEMO } from '@/db/demo'
 
 export interface AssinanteAtual extends Assinante {
   plano: Plano

@@ -19,6 +19,29 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // Guarda do domínio puro (CLAUDE.md): `src/dominio/` não importa Next, banco, adaptadores nem `fetch`.
+    files: ['src/dominio/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'next', message: 'Domínio puro não importa Next.' },
+            { name: 'better-sqlite3', message: 'Domínio puro não importa o banco.' },
+            { name: 'drizzle-orm', message: 'Domínio puro não importa o banco.' },
+          ],
+          patterns: [
+            { group: ['next/*'], message: 'Domínio puro não importa Next.' },
+            { group: ['drizzle-orm/*'], message: 'Domínio puro não importa o banco.' },
+            { group: ['@/db', '@/db/*', '**/db', '**/db/*'], message: 'Domínio puro não importa o banco (src/db).' },
+            { group: ['@/adaptadores', '@/adaptadores/*', '**/adaptadores', '**/adaptadores/*'], message: 'Domínio puro não importa adaptadores.' },
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Domínio puro não faz rede: use um adaptador.' }],
+    },
+  },
   globalIgnores([
     '.next/**',
     'out/**',
