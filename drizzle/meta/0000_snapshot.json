@@ -1,0 +1,590 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "661d6d30-1a5f-49ae-a16a-d9b30c623432",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "agendamentos": {
+      "name": "agendamentos",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "oferta_id": {
+          "name": "oferta_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "canal_id": {
+          "name": "canal_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "agendado_para": {
+          "name": "agendado_para",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pendente'"
+        },
+        "tentativas": {
+          "name": "tentativas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "proxima_tentativa_em": {
+          "name": "proxima_tentativa_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "enviado_em": {
+          "name": "enviado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "erro": {
+          "name": "erro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "id_externo": {
+          "name": "id_externo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "agendamentos_fila": {
+          "name": "agendamentos_fila",
+          "columns": [
+            "status",
+            "agendado_para"
+          ],
+          "isUnique": false
+        },
+        "agendamentos_oferta": {
+          "name": "agendamentos_oferta",
+          "columns": [
+            "oferta_id"
+          ],
+          "isUnique": false
+        },
+        "agendamentos_canal": {
+          "name": "agendamentos_canal",
+          "columns": [
+            "canal_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "agendamentos_oferta_id_ofertas_id_fk": {
+          "name": "agendamentos_oferta_id_ofertas_id_fk",
+          "tableFrom": "agendamentos",
+          "tableTo": "ofertas",
+          "columnsFrom": [
+            "oferta_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "agendamentos_canal_id_canais_id_fk": {
+          "name": "agendamentos_canal_id_canais_id_fk",
+          "tableFrom": "agendamentos",
+          "tableTo": "canais",
+          "columnsFrom": [
+            "canal_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "agendamentos_status_valido": {
+          "name": "agendamentos_status_valido",
+          "value": "\"agendamentos\".\"status\" in ('pendente', 'enviando', 'enviado', 'falhou', 'cancelado')"
+        },
+        "agendamentos_tentativas_nao_negativas": {
+          "name": "agendamentos_tentativas_nao_negativas",
+          "value": "\"agendamentos\".\"tentativas\" >= 0"
+        }
+      }
+    },
+    "assinantes": {
+      "name": "assinantes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "plano_id": {
+          "name": "plano_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "assinantes_email_unico": {
+          "name": "assinantes_email_unico",
+          "columns": [
+            "email"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "assinantes_plano_id_planos_id_fk": {
+          "name": "assinantes_plano_id_planos_id_fk",
+          "tableFrom": "assinantes",
+          "tableTo": "planos",
+          "columnsFrom": [
+            "plano_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "canais": {
+      "name": "canais",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "assinante_id": {
+          "name": "assinante_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "destino": {
+          "name": "destino",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ativo": {
+          "name": "ativo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        }
+      },
+      "indexes": {
+        "canais_assinante": {
+          "name": "canais_assinante",
+          "columns": [
+            "assinante_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "canais_assinante_id_assinantes_id_fk": {
+          "name": "canais_assinante_id_assinantes_id_fk",
+          "tableFrom": "canais",
+          "tableTo": "assinantes",
+          "columnsFrom": [
+            "assinante_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "canais_tipo_valido": {
+          "name": "canais_tipo_valido",
+          "value": "\"canais\".\"tipo\" in ('telegram', 'whatsapp', 'instagram', 'facebook')"
+        }
+      }
+    },
+    "envios": {
+      "name": "envios",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "agendamento_id": {
+          "name": "agendamento_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "modo": {
+          "name": "modo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "detalhe": {
+          "name": "detalhe",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "envios_agendamento": {
+          "name": "envios_agendamento",
+          "columns": [
+            "agendamento_id"
+          ],
+          "isUnique": false
+        },
+        "envios_criado_em": {
+          "name": "envios_criado_em",
+          "columns": [
+            "criado_em"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "envios_agendamento_id_agendamentos_id_fk": {
+          "name": "envios_agendamento_id_agendamentos_id_fk",
+          "tableFrom": "envios",
+          "tableTo": "agendamentos",
+          "columnsFrom": [
+            "agendamento_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "envios_status_valido": {
+          "name": "envios_status_valido",
+          "value": "\"envios\".\"status\" in ('sucesso', 'erro', 'limite')"
+        },
+        "envios_modo_valido": {
+          "name": "envios_modo_valido",
+          "value": "\"envios\".\"modo\" in ('real', 'simulado')"
+        }
+      }
+    },
+    "ofertas": {
+      "name": "ofertas",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "assinante_id": {
+          "name": "assinante_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descricao": {
+          "name": "descricao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "loja": {
+          "name": "loja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "preco_original_centavos": {
+          "name": "preco_original_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "preco_oferta_centavos": {
+          "name": "preco_oferta_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "link_afiliado": {
+          "name": "link_afiliado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cupom": {
+          "name": "cupom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "imagem_url": {
+          "name": "imagem_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "texto_gerado": {
+          "name": "texto_gerado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "texto_provedor": {
+          "name": "texto_provedor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "criada_em": {
+          "name": "criada_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "atualizada_em": {
+          "name": "atualizada_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "ofertas_assinante": {
+          "name": "ofertas_assinante",
+          "columns": [
+            "assinante_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "ofertas_assinante_id_assinantes_id_fk": {
+          "name": "ofertas_assinante_id_assinantes_id_fk",
+          "tableFrom": "ofertas",
+          "tableTo": "assinantes",
+          "columnsFrom": [
+            "assinante_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "ofertas_precos_nao_negativos": {
+          "name": "ofertas_precos_nao_negativos",
+          "value": "\"ofertas\".\"preco_original_centavos\" >= 0 and \"ofertas\".\"preco_oferta_centavos\" >= 0"
+        }
+      }
+    },
+    "planos": {
+      "name": "planos",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "limite_diario_envios": {
+          "name": "limite_diario_envios",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "intervalo_minimo_segundos": {
+          "name": "intervalo_minimo_segundos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "planos_nome_unico": {
+          "name": "planos_nome_unico",
+          "columns": [
+            "nome"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "planos_nome_valido": {
+          "name": "planos_nome_valido",
+          "value": "\"planos\".\"nome\" in ('Grátis', 'Pro')"
+        },
+        "planos_limite_positivo": {
+          "name": "planos_limite_positivo",
+          "value": "\"planos\".\"limite_diario_envios\" > 0"
+        },
+        "planos_intervalo_nao_negativo": {
+          "name": "planos_intervalo_nao_negativo",
+          "value": "\"planos\".\"intervalo_minimo_segundos\" >= 0"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}
