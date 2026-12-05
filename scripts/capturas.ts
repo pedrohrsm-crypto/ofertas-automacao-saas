@@ -194,7 +194,7 @@ async function principal(): Promise<void> {
   let browser: Browser | undefined
   try {
     await esperarApp()
-    browser = await chromium.launch()
+    browser = await chromium.launch({ args: ['--lang=pt-BR'] })
     console.log('Capturas em docs/imagens/:')
     await fluxoDesktop(browser)
     await telasCelular(browser)

@@ -185,6 +185,25 @@ test('telas do painel em qualquer largura: sem rolagem horizontal e com o conte�
   await page.goto('/historico')
   await expect(page.getByRole('table')).toBeVisible()
   await semRolagemHorizontal(page)
+  // Na tabela (desktop), Resultado e Modo ficam numa linha só: nada de "Enviad/o".
+  if ((page.viewportSize()?.width ?? 0) > 768) {
+    const celulas = page.locator('td[data-rotulo="Resultado"], td[data-rotulo="Modo"]')
+    await expect(celulas.first()).toBeVisible()
+    for (const celula of await celulas.all()) {
+      const linhas = await celula.evaluate((el) => {
+        // Uma faixa por nó de texto (a caixa do selo tem altura própria e não conta como linha).
+        const tops = new Set<number>()
+        const andador = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        for (let no = andador.nextNode(); no; no = andador.nextNode()) {
+          const faixa = document.createRange()
+          faixa.selectNodeContents(no)
+          for (const r of faixa.getClientRects()) if (r.width > 0) tops.add(Math.round(r.top))
+        }
+        return tops.size
+      })
+      expect(linhas, `"${await celula.innerText()}" quebrou em ${linhas} linhas`).toBe(1)
+    }
+  }
 
   // Seção "Agendar envio" de uma oferta do seed (tem texto salvo)
   await page.goto('/ofertas')
