@@ -6,6 +6,7 @@ import { ErroProvedorIA, NOMES_PROVEDOR, obterProvedorIA } from '@/adaptadores/i
 import { obterBanco } from '@/db/cliente'
 import { esquemaOferta, esquemaTexto, TOM_PADRAO, TONS } from '@/dominio/ofertas'
 import { obterAssinanteAtual } from '@/lib/assinante-atual'
+import { MENSAGEM_SOMENTE_LEITURA, somenteLeitura } from '@/lib/somente-leitura'
 import { atualizarOferta, criarOferta, ErroOferta, excluirOferta, gerarTextoDaOferta, salvarTexto } from '@/servicos/ofertas'
 import { CAMPOS_OFERTA, VALORES_VAZIOS, type CampoOferta, type EstadoFormularioOferta, type EstadoSalvarTexto, type EstadoTexto } from './estado'
 
@@ -46,6 +47,7 @@ function idValido(id: number): boolean {
 }
 
 export async function criarOfertaAction(_anterior: EstadoFormularioOferta, formData: FormData): Promise<EstadoFormularioOferta> {
+  if (somenteLeitura()) return { erros: {}, mensagem: MENSAGEM_SOMENTE_LEITURA, sucesso: false, valores: valoresDoFormulario(formData) }
   const lida = lerOferta(formData)
   if (!lida.ok) return { erros: lida.erros, mensagem: 'Corrija os campos indicados.', sucesso: false, valores: lida.valores }
 
@@ -60,6 +62,7 @@ export async function criarOfertaAction(_anterior: EstadoFormularioOferta, formD
 }
 
 export async function atualizarOfertaAction(id: number, _anterior: EstadoFormularioOferta, formData: FormData): Promise<EstadoFormularioOferta> {
+  if (somenteLeitura()) return { erros: {}, mensagem: MENSAGEM_SOMENTE_LEITURA, sucesso: false, valores: valoresDoFormulario(formData) }
   const lida = lerOferta(formData)
   if (!idValido(id)) return { erros: {}, mensagem: 'Oferta inválida.', sucesso: false, valores: lida.valores }
   if (!lida.ok) return { erros: lida.erros, mensagem: 'Corrija os campos indicados.', sucesso: false, valores: lida.valores }
@@ -77,6 +80,7 @@ export async function atualizarOfertaAction(id: number, _anterior: EstadoFormula
 export async function gerarTextoAction(id: number, anterior: EstadoTexto, formData: FormData): Promise<EstadoTexto> {
   const tom = TONS.find((t) => t === formData.get('tom')) ?? TOM_PADRAO
   const falha = (erro: string): EstadoTexto => ({ ...anterior, erro, versao: anterior.versao })
+  if (somenteLeitura()) return falha(MENSAGEM_SOMENTE_LEITURA)
   if (!idValido(id)) return falha('Oferta inválida.')
 
   try {
@@ -90,6 +94,7 @@ export async function gerarTextoAction(id: number, anterior: EstadoTexto, formDa
 
 export async function salvarTextoAction(id: number, anterior: EstadoSalvarTexto, formData: FormData): Promise<EstadoSalvarTexto> {
   const falha = (erro: string): EstadoSalvarTexto => ({ ...anterior, erro, mensagem: null })
+  if (somenteLeitura()) return falha(MENSAGEM_SOMENTE_LEITURA)
   if (!idValido(id)) return falha('Oferta inválida.')
   const texto = esquemaTexto.safeParse(formData.get('texto'))
   if (!texto.success) return falha(texto.error.issues[0]?.message ?? 'Texto inválido.')
@@ -109,6 +114,7 @@ export async function salvarTextoAction(id: number, anterior: EstadoSalvarTexto,
 }
 
 export async function excluirOfertaAction(id: number): Promise<{ erro: string | null }> {
+  if (somenteLeitura()) return { erro: MENSAGEM_SOMENTE_LEITURA }
   if (!idValido(id)) return { erro: 'Oferta inválida.' }
   try {
     excluirOferta(obterBanco(), obterAssinanteAtual().id, id)

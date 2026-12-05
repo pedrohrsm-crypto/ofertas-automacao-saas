@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { obterBanco } from '@/db/cliente'
 import { descreverResumoFila, formatarDataHora, interpretarHorarioLocal } from '@/dominio/painel'
 import { obterAssinanteAtual } from '@/lib/assinante-atual'
+import { MENSAGEM_SOMENTE_LEITURA, somenteLeitura } from '@/lib/somente-leitura'
 import { agendarEmCanais } from '@/servicos/agendar'
 import { cancelarAgendamento, ErroFila, processarFila } from '@/servicos/fila'
 import type { EstadoAcaoAgendamento, EstadoAgendar, EstadoProcessarFila, QuandoEnviar } from './estado'
@@ -38,6 +39,7 @@ export async function agendarOfertaAction(ofertaId: number, anterior: EstadoAgen
   const valores = { canais, quando, horario }
   const falha = (erro: string): EstadoAgendar => ({ ...anterior, erro, mensagem: null, valores })
 
+  if (somenteLeitura()) return falha(MENSAGEM_SOMENTE_LEITURA)
   if (!idValido(ofertaId)) return falha('Oferta inválida.')
   if (canais.some((c) => !ID.test(c))) return falha('Canal inválido.')
 
@@ -70,6 +72,7 @@ export async function agendarOfertaAction(ofertaId: number, anterior: EstadoAgen
 }
 
 export async function cancelarAgendamentoAction(id: number): Promise<EstadoAcaoAgendamento> {
+  if (somenteLeitura()) return { erro: MENSAGEM_SOMENTE_LEITURA }
   if (!idValido(id)) return { erro: 'Agendamento inválido.' }
   try {
     cancelarAgendamento(obterBanco(), obterAssinanteAtual().id, id)
@@ -82,6 +85,7 @@ export async function cancelarAgendamentoAction(id: number): Promise<EstadoAcaoA
 
 /** "Processar fila agora": uma passada explícita (o contínuo é o `npm run worker`). Não bloqueia a navegação dos outros pedidos. */
 export async function processarFilaAction(anterior: EstadoProcessarFila): Promise<EstadoProcessarFila> {
+  if (somenteLeitura()) return { erro: MENSAGEM_SOMENTE_LEITURA, mensagem: null, versao: anterior.versao + 1 }
   try {
     const resumo = await processarFila(obterBanco())
     revalidarPainel()

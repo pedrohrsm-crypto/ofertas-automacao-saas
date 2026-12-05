@@ -72,9 +72,10 @@ test('fluxo completo: oferta, texto, agendar em 2 canais, processar a fila, hist
   const processar = page.getByRole('button', { name: 'Processar fila agora' })
   await expect(async () => {
     await processar.click()
-    await expect(page.getByRole('status')).toContainText('.')
+    // O status descreve a passada (ex.: "2 envios concluídos.", "1 adiado pelo intervalo mínimo do plano." ou "Nenhum agendamento vencido na fila.").
+    await expect(page.getByRole('status')).toHaveText(/^(Nenhum agendamento vencido na fila\.|\d+ (envios? concluídos?|envios? interrompidos?|adiados?|falhou|falharam|já))/)
     await page.reload()
-    for (const cartao of await cartoes.all()) await expect(cartao).toContainText('Enviado', { timeout: 1000 })
+    for (const cartao of await cartoes.all()) await expect(cartao.getByText('Enviado', { exact: true })).toBeVisible({ timeout: 1000 })
   }).toPass({ intervals: [2000], timeout: 60_000 })
 
   // 5. O histórico mostra os 2 envios simulados, com o destino mascarado
@@ -184,6 +185,25 @@ test('telas do painel em qualquer largura: sem rolagem horizontal e com o conte�
   await page.goto('/historico')
   await expect(page.getByRole('table')).toBeVisible()
   await semRolagemHorizontal(page)
+  // Na tabela (desktop), os cabeçalhos e as colunas Resultado e Modo ficam numa linha só: nada de "Enviad/o" nem "Resultad/o".
+  if ((page.viewportSize()?.width ?? 0) > 768) {
+    const celulas = page.locator('th, td[data-rotulo="Resultado"], td[data-rotulo="Modo"]')
+    await expect(celulas.first()).toBeVisible()
+    for (const celula of await celulas.all()) {
+      const linhas = await celula.evaluate((el) => {
+        // Uma faixa por nó de texto (a caixa do selo tem altura própria e não conta como linha).
+        const tops = new Set<number>()
+        const andador = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        for (let no = andador.nextNode(); no; no = andador.nextNode()) {
+          const faixa = document.createRange()
+          faixa.selectNodeContents(no)
+          for (const r of faixa.getClientRects()) if (r.width > 0) tops.add(Math.round(r.top))
+        }
+        return tops.size
+      })
+      expect(linhas, `"${await celula.innerText()}" quebrou em ${linhas} linhas`).toBe(1)
+    }
+  }
 
   // Seção "Agendar envio" de uma oferta do seed (tem texto salvo)
   await page.goto('/ofertas')

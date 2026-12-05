@@ -102,6 +102,7 @@
   border: var(--borda) solid var(--cor-borda);
   font-size: 0.8125rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .pn-selo-ok {
@@ -278,7 +279,14 @@
   vertical-align: top;
 }
 
+/* Colunas curtas (selo e modo): o navegador não pode partir a palavra para caber a tabela. */
+.pn-tabela td[data-rotulo='Resultado'],
+.pn-tabela td[data-rotulo='Modo'] {
+  white-space: nowrap;
+}
+
 .pn-tabela th {
+  white-space: nowrap;
   font-size: 0.875rem;
   color: var(--cor-texto-suave);
 }
