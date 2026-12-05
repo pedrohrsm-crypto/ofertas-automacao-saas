@@ -50,7 +50,7 @@ export function atualizarOferta(banco: Banco, assinanteId: number, id: number, d
   let textoGerado = atual.textoGerado
   if (textoGerado !== null && atual.linkAfiliado !== dados.linkAfiliado) {
     const novo = textoComLink(textoGerado, dados.linkAfiliado)
-    if (!novo.ok) throw new ErroOferta(novo.mensagem)
+    if (!novo.ok) throw new ErroOferta(`${novo.mensagem} O novo link de afiliado não cabe no texto salvo: encurte o texto antes de trocar o link.`)
     textoGerado = novo.texto
   }
   const resultado = banco

@@ -105,7 +105,7 @@ describe('serviço de ofertas: escrita', () => {
     const salvo = salvarTexto(banco, demoId, oferta.id, `${'a'.repeat(1990 - LINK.length)} ${LINK}`, 'simulado')
     expect(salvo.textoGerado!.length).toBeLessThanOrEqual(2000)
     const novoLink = `https://loja.example.com/${'x'.repeat(300)}`
-    expect(() => atualizarOferta(banco, demoId, oferta.id, { ...DADOS, titulo: 'Mudou', linkAfiliado: novoLink })).toThrow(MENSAGEM_TEXTO_LONGO)
+    expect(() => atualizarOferta(banco, demoId, oferta.id, { ...DADOS, titulo: 'Mudou', linkAfiliado: novoLink })).toThrow(`${MENSAGEM_TEXTO_LONGO} O novo link de afiliado não cabe no texto salvo: encurte o texto antes de trocar o link.`)
     expect(obterOferta(banco, demoId, oferta.id)).toMatchObject({ titulo: 'Teclado mecânico', linkAfiliado: LINK, textoGerado: salvo.textoGerado })
   })
 

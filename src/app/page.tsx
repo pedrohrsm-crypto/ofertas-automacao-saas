@@ -31,7 +31,13 @@ export default async function Pagina() {
           <p className="pn-numero">
             {uso.enviados} de {uso.limite} envios
           </p>
-          <progress className="pn-barra" value={uso.enviados} max={uso.limite} aria-label="Envios de hoje em relação ao limite do plano" />
+          <progress
+            className="pn-barra"
+            value={uso.percentual}
+            max={100}
+            aria-label="Envios de hoje em relação ao limite do plano"
+            aria-valuetext={`${uso.enviados} de ${uso.limite} envios`}
+          />
           <p className="pn-meta">
             Plano {uso.plano} · {uso.restantes === 1 ? 'resta 1 envio' : `restam ${uso.restantes} envios`} hoje. O limite recomeça às {horaDeReinicioDoLimite(agora)} (horário de
             Brasília).

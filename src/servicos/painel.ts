@@ -1,8 +1,8 @@
-import { and, asc, desc, eq, gte, sql, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm'
 import type { Banco } from '@/db/cliente'
 import { agendamentos, assinantes, canais, envios, ofertas, planos } from '@/db/schema'
 import { mascararDestino, type TipoCanal } from '@/dominio/canais'
-import { inicioDoDiaUTC, inicioDoProximoDiaUTC } from '@/dominio/fila'
+import { inicioDoProximoDiaUTC } from '@/dominio/fila'
 import {
   AGENDAMENTOS_MAXIMO,
   ENVIOS_POR_PAGINA,
@@ -15,6 +15,7 @@ import {
   type StatusAgendamentoPainel,
   type StatusEnvioPainel,
 } from '@/dominio/painel'
+import { sucessoDoDia } from './fila'
 
 /**
  * Consultas de leitura do painel. Toda consulta parte do assinante (pelo canal): dado de outro assinante
@@ -23,7 +24,7 @@ import {
 
 export interface UsoDoDia {
   plano: string
-  /** Envios com status `sucesso` no dia UTC corrente: a mesma contagem que a fila usa para o limite. */
+  /** Envios com status `sucesso` no dia UTC corrente: a condição é `sucessoDoDia`, a mesma que a fila usa para o limite. */
   enviados: number
   limite: number
   restantes: number
@@ -46,7 +47,7 @@ export function usoDoDia(banco: Banco, assinanteId: number, agora: Date = new Da
     .from(envios)
     .innerJoin(agendamentos, eq(agendamentos.id, envios.agendamentoId))
     .innerJoin(canais, eq(canais.id, agendamentos.canalId))
-    .where(and(eq(canais.assinanteId, assinanteId), eq(envios.status, 'sucesso'), gte(envios.criadoEm, inicioDoDiaUTC(agora).toISOString())))
+    .where(and(eq(canais.assinanteId, assinanteId), sucessoDoDia(agora)))
     .get()
   const enviados = contagem?.n ?? 0
 

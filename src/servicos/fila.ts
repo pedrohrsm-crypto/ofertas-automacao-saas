@@ -111,6 +111,9 @@ export interface OpcoesProcessamento {
 
 const STATUS_TENTATIVA_REAL = ['sucesso', 'erro'] as const
 
+/** Envios que contam para o limite diário: `sucesso` desde a meia-noite UTC de `agora`. A fila e o painel (`usoDoDia`) usam esta mesma condição. */
+export const sucessoDoDia = (agora: Date) => and(eq(envios.status, 'sucesso'), gte(envios.criadoEm, inicioDoDiaUTC(agora).toISOString()))
+
 type Preparo =
   | { tipo: 'enviar'; destino: string; texto: string; imagemUrl: string | null; tipoCanal: TipoCanal; tentativas: number }
   | { tipo: 'adiado-intervalo' | 'adiado-limite' | 'falha-final' | 'ignorado' }
@@ -165,7 +168,7 @@ function preparar(banco: Banco, id: number, agora: Date, escolher: (tipo: TipoCa
           .innerJoin(canais, eq(canais.id, agendamentos.canalId))
           .where(and(eq(canais.assinanteId, item.assinanteId), ...condicoes))
           .get()
-      const hoje = doAssinante(eq(envios.status, 'sucesso'), gte(envios.criadoEm, inicioDoDiaUTC(agora).toISOString()))
+      const hoje = doAssinante(sucessoDoDia(agora))
       const tentativas = doAssinante(inArray(envios.status, [...STATUS_TENTATIVA_REAL]))
       // Itens do assinante travados por outra passada (talvez em outro processo) e ainda sem registro.
       const emAndamento = tx

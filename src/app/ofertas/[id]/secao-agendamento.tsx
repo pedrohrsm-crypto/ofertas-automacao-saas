@@ -29,7 +29,10 @@ export function SecaoAgendamento({ ofertaId, textoSalvo }: { ofertaId: number; t
           <blockquote className="pn-previa" aria-label="Pré-visualização do texto">
             {textoSalvo}
           </blockquote>
-          <p className="pn-meta">É o último texto salvo. Se você mexeu no campo acima, salve antes de agendar.</p>
+          <p className="pn-meta">
+            É o último texto salvo. Se você mexeu no campo acima, salve antes de agendar. O envio usa o texto salvo na hora em que a fila processa: se você salvar outro depois de
+            agendar, o novo é que sai.
+          </p>
 
           {ativos.length === 0 ? (
             <p role="status" className="pn-aviso pn-aviso-atencao">

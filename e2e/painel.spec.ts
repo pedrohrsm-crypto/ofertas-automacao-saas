@@ -10,9 +10,9 @@ async function semRolagemHorizontal(page: Page) {
 
 async function enviadosHoje(page: Page): Promise<number> {
   await page.goto('/')
-  const barra = page.getByRole('progressbar', { name: /Envios de hoje/ })
-  await expect(barra).toBeVisible()
-  return Number(await barra.getAttribute('value'))
+  await expect(page.getByRole('progressbar', { name: /Envios de hoje/ })).toBeVisible()
+  const texto = await page.getByText(/^\d+ de \d+ envios$/).innerText()
+  return Number(/^(\d+) de/.exec(texto)![1])
 }
 
 /**
@@ -67,10 +67,9 @@ test('fluxo completo: oferta, texto, agendar em 2 canais, processar a fila, hist
   await expect(cartoes).toHaveCount(2)
   for (const cartao of await cartoes.all()) await expect(cartao).toContainText('Pendente')
 
-  // 4. Processar a fila: o intervalo mínimo do plano espalha os dois envios; repete até saírem os dois
+  // 4. Processar a fila: o intervalo mínimo do plano espalha os dois envios; repete até saírem os dois.
+  // (Sem exigir o texto da primeira passada: o teste de `/api/fila/processar` do canais.spec, em outro projeto, pode ter processado antes.)
   const processar = page.getByRole('button', { name: 'Processar fila agora' })
-  await processar.click()
-  await expect(page.getByRole('status').filter({ hasText: 'envio concluído' })).toBeVisible()
   await expect(async () => {
     await processar.click()
     await expect(page.getByRole('status')).toContainText('.')

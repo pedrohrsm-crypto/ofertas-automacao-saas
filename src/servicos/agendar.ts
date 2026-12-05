@@ -19,7 +19,8 @@ export function agendarEmCanais(banco: Banco, assinanteId: number, pedido: Pedid
   const canalIds = [...new Set(pedido.canalIds)]
   if (canalIds.length === 0) throw new ErroFila(MENSAGEM_SEM_CANAL)
   // A transação é do SQLite (conexão do banco): um `throw` dentro dela desfaz os agendamentos já gravados.
-  return banco.$client.transaction(() =>
-    canalIds.map((canalId) => agendarEnvio(banco, assinanteId, { ofertaId: pedido.ofertaId, canalId, agendadoPara: pedido.agendadoPara }, agora)),
-  )()
+  // `immediate`, como na fila: `agendarEnvio` lê antes de gravar, e o worker pode gravar no meio (em WAL, subir de leitura para escrita falharia com SQLITE_BUSY_SNAPSHOT).
+  return banco.$client
+    .transaction(() => canalIds.map((canalId) => agendarEnvio(banco, assinanteId, { ofertaId: pedido.ofertaId, canalId, agendadoPara: pedido.agendadoPara }, agora)))
+    .immediate()
 }
