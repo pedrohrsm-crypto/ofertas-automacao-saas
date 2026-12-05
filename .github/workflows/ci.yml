@@ -52,7 +52,11 @@ jobs:
           # As linhas de atribuição ficam nos rodapés de commit e no corpo do PR, nunca em arquivo versionado.
           # Este próprio arquivo sai da varredura porque contém o padrão.
           padrao='\b(sonnet|opus|haiku|anthropic)\b'
-          if git grep -n -i -E "$padrao" -- . ':!CLAUDE.md' ':!.claude/' ':!package-lock.json' ':!.github/workflows/ci.yml' | sed 's/^/  /'; then
+          # git grep: 0 = achou, 1 = nada, >1 = erro da ferramenta (que não pode passar como "limpo").
+          rc=0; achados="$(git grep -n -i -E "$padrao" -- . ':!CLAUDE.md' ':!.claude/' ':!package-lock.json' ':!.github/workflows/ci.yml')" || rc=$?
+          if [ "$rc" -gt 1 ]; then echo "::error::git grep falhou (exit $rc)."; exit 1; fi
+          if [ "$rc" -eq 0 ]; then
+            printf '%s\n' "$achados" | sed 's/^/  /'
             echo "::error::Nome de modelo de IA em arquivo versionado (veja as linhas acima)."
             exit 1
           fi
@@ -63,7 +67,10 @@ jobs:
           set -euo pipefail
           # Chave do OpenRouter, token de bot do Telegram, chaves genéricas de provedores.
           padroes='sk-or-v1-[A-Za-z0-9]{20,}|[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}'
-          if git grep -nE "$padroes" -- . ':!package-lock.json'; then
+          rc=0; achados="$(git grep -nE "$padroes" -- . ':!package-lock.json')" || rc=$?
+          if [ "$rc" -gt 1 ]; then echo "::error::git grep falhou (exit $rc)."; exit 1; fi
+          if [ "$rc" -eq 0 ]; then
+            printf '%s\n' "$achados" | sed 's/^/  /'
             echo "::error::Possível segredo versionado (veja as linhas acima)."
             exit 1
           fi

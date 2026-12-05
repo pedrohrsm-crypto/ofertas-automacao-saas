@@ -12,8 +12,8 @@
 |---|---|---|---|---|
 | Base do repositório e Sprint 1 aberta | PM | 2026-12-03 | 2026-12-03 | — |
 | M0 · Esqueleto (Next.js, SQLite, seed, CI) | F1 | 2026-12-05 | 2026-12-04 | antecipado 1 dia, apesar de ~25 h bloqueado por permissão de commit (PR #13, `ae605cf`) |
-| Ofertas + IA e Canais + fila (em paralelo) | F2, F3 | 2026-12-09 | | |
-| M1 · Painel, agendamento e histórico | F4 | 2026-12-11 | | |
+| Ofertas + IA e Canais + fila (em sequência, WIP 1) | F2, F3 | 2026-12-09 | 2026-12-04 | antecipado 5 dias (PRs #17 e #20) |
+| M1 · Painel, agendamento e histórico | F4 | 2026-12-11 | 2026-12-05 | antecipado 6 dias (PR #21, `b6aebb7`) |
 | Endurecimento: e2e ponta a ponta, README, prints, GIF | F5 | 2026-12-15 | | |
 | M2 · MVP publicado e aviso ao Maestro | PM | 2026-12-17 | | |
 
