@@ -19,7 +19,7 @@ Critério de sucesso: quem clona o repositório vê o fluxo funcionando em **men
 - **Ofertas**: cadastro, edição e exclusão, com validação (preços, link de afiliado, cupom) e desconto calculado.
 - **Texto com IA**: gerado por um provedor plugável (`simulado`, determinístico e sem rede, é o padrão; `OpenRouter` real com chave). O link de afiliado é sempre mantido no texto, e o texto salvo nunca passa de 2000 caracteres.
 - **Canais**: Telegram, WhatsApp, Instagram e Facebook, cada um com seu adaptador. Só o Telegram tem envio real (Bot API); os demais são simulados.
-- **Agendamento e fila**: agende a oferta em vários canais de uma vez, "o quanto antes" ou em data e hora (horário de Brasília). Um worker (ou o botão "Processar fila agora") envia respeitando o **limite diário do plano** e o **intervalo mínimo entre envios**, com até 3 novas tentativas e espera exponencial.
+- **Agendamento e fila**: agende a oferta em vários canais de uma vez, "o quanto antes" ou em data e hora (horário de Brasília). Um worker (ou o botão "Processar fila agora") envia respeitando o **limite diário do plano** e o **intervalo mínimo entre envios**, com até 3 tentativas no total (2 novas) e espera exponencial.
 - **Histórico**: filtrável e paginado, com o destino mascarado (`@can***emo`).
 - **Painel**: uso do plano no dia, próximos envios e últimos envios.
 - **Responsivo**: o e2e confere 360 px e 1280 px sem rolagem horizontal; cores por token (variáveis CSS) com par claro/escuro.
@@ -33,6 +33,8 @@ Critério de sucesso: quem clona o repositório vê o fluxo funcionando em **men
 | ![Agendamentos pendentes](docs/imagens/agendamentos-pendentes-1280.png) | ![Agendamentos enviados](docs/imagens/agendamentos-1280.png) |
 | **Histórico** | **Canais** |
 | ![Histórico de envios](docs/imagens/historico-1280.png) | ![Canais](docs/imagens/canais-1280.png) |
+| **Ofertas** | |
+| ![Lista de ofertas](docs/imagens/ofertas-1280.png) | |
 
 No celular (390 px):
 
@@ -40,7 +42,7 @@ No celular (390 px):
 |---|---|---|
 | ![Painel no celular](docs/imagens/painel-390.png) | ![Oferta no celular](docs/imagens/oferta-texto-ia-390.png) | ![Histórico no celular](docs/imagens/historico-390.png) |
 
-Os prints e o GIF são gerados do app de verdade por `npm run capturas` (veja abaixo).
+Os prints e o GIF são gerados do app de verdade por `npm run capturas` (veja abaixo). Na demonstração somente leitura da hospedagem, nada processa a fila: "Próximos envios" pode mostrar horários que já passaram.
 
 ## Como rodar
 
@@ -83,7 +85,7 @@ rm -f data/*.db && npm run setup && npm run build && npm run capturas
 | `npm run build` | Build de produção |
 | `npm run e2e` | Playwright (Chromium) contra o build, em 360 px e 1280 px |
 
-Medido em 05-Dez-2026 na árvore `e15a946` (Node 24.21 local; o CI usa Node 22):
+Medido em 05-Dez-2026 no head `5a1184a` (código; o commit seguinte só traz imagens e este README) (Node 24.21 local; o CI usa Node 22):
 
 - **301 testes** em 23 arquivos, todos verdes.
 - **e2e: 23 passaram e 1 foi pulado de propósito** (o fluxo ponta a ponta roda só no projeto de 1280 px, porque a fila é única). Antes do e2e rode `npm run setup`: o seed tem envios pendentes em +1 h e +2 h.

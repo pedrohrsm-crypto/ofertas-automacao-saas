@@ -64,7 +64,7 @@ stateDiagram-v2
   pendente --> cancelado: cancelar
   pendente --> enviando: vence a hora e a passada reserva o item
   enviando --> enviado: adaptador confirma
-  enviando --> pendente: falha com nova tentativa<br/>(espera exponencial, até 3)
+  enviando --> pendente: falha com nova tentativa<br/>(espera exponencial, 3 tentativas no total)
   enviando --> falhou: falha definitiva
   pendente --> pendente: adiado pelo intervalo mínimo<br/>ou pelo limite diário do plano
   enviado --> [*]
