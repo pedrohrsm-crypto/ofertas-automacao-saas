@@ -73,7 +73,7 @@ test('fluxo completo: oferta, texto, agendar em 2 canais, processar a fila, hist
   await expect(async () => {
     await processar.click()
     // O status descreve a passada (ex.: "2 envios concluídos.", "1 adiado pelo intervalo mínimo do plano." ou "Nenhum agendamento vencido na fila.").
-    await expect(page.getByRole('status')).toHaveText(/^(Nenhum agendamento vencido na fila\.|\d+ (envios? concluídos?|adiados?|falhou|falharam|já))/)
+    await expect(page.getByRole('status')).toHaveText(/^(Nenhum agendamento vencido na fila\.|\d+ (envios? concluídos?|envios? interrompidos?|adiados?|falhou|falharam|já))/)
     await page.reload()
     for (const cartao of await cartoes.all()) await expect(cartao.getByText('Enviado', { exact: true })).toBeVisible({ timeout: 1000 })
   }).toPass({ intervals: [2000], timeout: 60_000 })
