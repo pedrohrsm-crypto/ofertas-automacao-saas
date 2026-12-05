@@ -26,6 +26,7 @@ export const esquemaEnv = z
     OPENROUTER_MODEL: opcional(z.string().optional()),
     CANAIS_MODO: opcional(z.enum(['simulado', 'real']).default('simulado')),
     TELEGRAM_BOT_TOKEN: opcional(z.string().optional()),
+    DEMO_SOMENTE_TELAS: opcional(z.enum(['0', '1']).default('0')),
   })
   .superRefine((e, ctx) => {
     // Modo real sem credencial falharia só no primeiro envio; aqui falha na subida, com mensagem clara.
@@ -60,6 +61,7 @@ export function env(): Env {
     OPENROUTER_MODEL: process.env.OPENROUTER_MODEL,
     CANAIS_MODO: process.env.CANAIS_MODO,
     TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+    DEMO_SOMENTE_TELAS: process.env.DEMO_SOMENTE_TELAS,
   })
   return envEmCache
 }

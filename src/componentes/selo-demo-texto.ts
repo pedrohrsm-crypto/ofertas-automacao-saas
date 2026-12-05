@@ -5,6 +5,8 @@ export interface PartesSimuladas {
   /** Na ordem de `TIPOS_CANAL`. */
   canaisSimulados: readonly TipoCanal[]
   totalCanais: number
+  /** `DEMO_SOMENTE_TELAS=1`: o selo diz que nada é gravado. */
+  somenteLeitura?: boolean
 }
 
 function juntar(itens: string[]): string {
@@ -16,6 +18,7 @@ function juntar(itens: string[]): string {
  * (com `CANAIS_MODO=real`, WhatsApp, Instagram e Facebook continuam simulados). `null` quando nada é simulado.
  */
 export function textoSeloDemo(p: PartesSimuladas): string | null {
+  if (p.somenteLeitura) return 'Demonstração somente leitura: nada é gravado e os envios são simulados'
   const todosOsCanais = p.canaisSimulados.length === p.totalCanais && p.totalCanais > 0
   const canais = p.canaisSimulados.map((tipo) => ROTULOS_CANAL[tipo])
 

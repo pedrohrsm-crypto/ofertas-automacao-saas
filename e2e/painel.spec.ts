@@ -72,9 +72,10 @@ test('fluxo completo: oferta, texto, agendar em 2 canais, processar a fila, hist
   const processar = page.getByRole('button', { name: 'Processar fila agora' })
   await expect(async () => {
     await processar.click()
-    await expect(page.getByRole('status')).toContainText('.')
+    // O status descreve a passada (ex.: "2 envios concluídos.", "1 adiado pelo intervalo mínimo do plano." ou "Nenhum agendamento vencido na fila.").
+    await expect(page.getByRole('status')).toHaveText(/^(Nenhum agendamento vencido na fila\.|\d+ (envios? concluídos?|adiados?|falhou|falharam|já))/)
     await page.reload()
-    for (const cartao of await cartoes.all()) await expect(cartao).toContainText('Enviado', { timeout: 1000 })
+    for (const cartao of await cartoes.all()) await expect(cartao.getByText('Enviado', { exact: true })).toBeVisible({ timeout: 1000 })
   }).toPass({ intervals: [2000], timeout: 60_000 })
 
   // 5. O histórico mostra os 2 envios simulados, com o destino mascarado

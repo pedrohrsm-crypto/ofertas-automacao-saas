@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { obterBanco } from '@/db/cliente'
 import { esquemaCanal } from '@/dominio/canais'
 import { obterAssinanteAtual } from '@/lib/assinante-atual'
+import { MENSAGEM_SOMENTE_LEITURA, somenteLeitura } from '@/lib/somente-leitura'
 import { criarCanal, definirCanalAtivo, ErroCanal, excluirCanal } from '@/servicos/canais'
 import { CAMPOS_CANAL, ESTADO_INICIAL_CANAL, type CampoCanal, type EstadoAcaoCanal, type EstadoFormularioCanal } from './estado'
 
@@ -26,6 +27,7 @@ export async function criarCanalAction(anterior: EstadoFormularioCanal, formData
     const valor = formData.get(campo)
     valores[campo] = typeof valor === 'string' ? valor : ''
   }
+  if (somenteLeitura()) return { erros: {}, mensagem: MENSAGEM_SOMENTE_LEITURA, sucesso: false, valores, versao: anterior.versao }
   const lido = esquemaCanal.safeParse(valores)
   if (!lido.success) {
     const erros: EstadoFormularioCanal['erros'] = {}
@@ -46,6 +48,7 @@ export async function criarCanalAction(anterior: EstadoFormularioCanal, formData
 }
 
 export async function definirCanalAtivoAction(id: number, ativo: boolean): Promise<EstadoAcaoCanal> {
+  if (somenteLeitura()) return { erro: MENSAGEM_SOMENTE_LEITURA }
   if (!idValido(id)) return { erro: 'Canal inválido.' }
   // Server action é chamada pela rede: o tipo `boolean` não vale em execução (o banco gravaria "false" como texto).
   if (typeof ativo !== 'boolean') return { erro: 'Valor inválido para ativar ou desativar o canal.' }
@@ -59,6 +62,7 @@ export async function definirCanalAtivoAction(id: number, ativo: boolean): Promi
 }
 
 export async function excluirCanalAction(id: number): Promise<EstadoAcaoCanal> {
+  if (somenteLeitura()) return { erro: MENSAGEM_SOMENTE_LEITURA }
   if (!idValido(id)) return { erro: 'Canal inválido.' }
   try {
     excluirCanal(obterBanco(), obterAssinanteAtual().id, id)
