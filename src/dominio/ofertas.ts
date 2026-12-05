@@ -197,6 +197,20 @@ export function garantirLinkAfiliado(textoOriginal: string, linkAfiliado: string
   return (base.includes(MARCA_LINK) ? base : `${base}\n\n${MARCA_LINK}`.trim()).replaceAll(MARCA_LINK, linkAfiliado)
 }
 
+export type TextoComLink = { ok: true; texto: string } | { ok: false; mensagem: string }
+
+/**
+ * Texto final com o link de afiliado da oferta (ver `garantirLinkAfiliado`) e dentro de `TEXTO_MAXIMO`.
+ * É o único lugar que confere o limite depois de anexar o link: salvar o texto e trocar o link da oferta usam esta função.
+ */
+export function textoComLink(texto: string, linkAfiliado: string): TextoComLink {
+  const final = garantirLinkAfiliado(texto, linkAfiliado)
+  if (final.length > TEXTO_MAXIMO) {
+    return { ok: false, mensagem: `Com o link de afiliado da oferta, o texto passa de ${TEXTO_MAXIMO} caracteres. Encurte o texto.` }
+  }
+  return { ok: true, texto: final }
+}
+
 /**
  * Dica (não regra): o texto salvo não menciona o preço ou o cupom atuais da oferta, o que costuma
  * acontecer quando os dados mudaram depois que o texto foi escrito. Sem texto salvo, não há o que conferir.

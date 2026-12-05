@@ -1,7 +1,6 @@
 import { connection } from 'next/server'
-import { tiposSimulados } from '@/adaptadores/canais'
 import { env } from '@/config/env'
-import { TIPOS_CANAL } from '@/dominio/canais'
+import { partesDoSelo } from './selo-demo-partes'
 import { textoSeloDemo } from './selo-demo-texto'
 
 /**
@@ -10,8 +9,7 @@ import { textoSeloDemo } from './selo-demo-texto'
  */
 export async function SeloDemo() {
   await connection()
-  const e = env()
-  const texto = textoSeloDemo({ iaSimulada: e.AI_PROVIDER === 'simulado', canaisSimulados: tiposSimulados(e), totalCanais: TIPOS_CANAL.length })
+  const texto = textoSeloDemo(partesDoSelo(env()))
   if (texto === null) return null
   return (
     <span className="selo-demo" title="O que está simulado não é enviado nem gerado de verdade.">

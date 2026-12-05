@@ -69,7 +69,7 @@ export type DadosCanal = z.infer<typeof esquemaCanal>
 
 /**
  * Mascara o destino para a interface e o histórico:
- * `+55 11 90000-0000` → `+55 11 9****-0000`, `@canal_demo` → `@can***emo`, `pagina_demo` → `pag***emo`.
+ * `+55 11 90000-0000` → `+55 11 9****-0000`, `@canal_demo` → `@can***emo`, `@abcdefg` → `@ab***fg`.
  */
 export function mascararDestino(destino: string): string {
   const total = contarDigitos(destino)
@@ -86,7 +86,9 @@ export function mascararDestino(destino: string): string {
   const arroba = destino.startsWith('@') ? '@' : ''
   const corpo = destino.slice(arroba.length)
   if (corpo.length <= 6) return `${arroba}${corpo.slice(0, 1)}***`
-  return `${arroba}${corpo.slice(0, 3)}***${corpo.slice(-3)}`
+  // Corpo curto (menos de 10 caracteres) mostra no máximo 2 em cada ponta: 3 de 7 já entregaria quase tudo.
+  const pontas = corpo.length < 10 ? 2 : 3
+  return `${arroba}${corpo.slice(0, pontas)}***${corpo.slice(-pontas)}`
 }
 
 /** Aviso exibido na tela de canais e no comentário dos adaptadores simulados. */

@@ -1,28 +1,4 @@
-/* Estilos da tela de ofertas. Cores por token, com par claro/escuro; tamanhos em rem. */
-:root {
-  --cor-erro-fundo: #fdecec;
-  --cor-erro-texto: #8a1c1c;
-  --cor-sucesso-fundo: #e5f5e8;
-  --cor-sucesso-texto: #17562a;
-  --cor-atencao-fundo: #fff2cc;
-  --cor-atencao-texto: #5c4300;
-  --cor-perigo: #b3261e;
-  --cor-perigo-texto: #ffffff;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --cor-erro-fundo: #3a1414;
-    --cor-erro-texto: #ffb4b4;
-    --cor-sucesso-fundo: #12301b;
-    --cor-sucesso-texto: #a8e6b8;
-    --cor-atencao-fundo: #4a3a0a;
-    --cor-atencao-texto: #ffe9a8;
-    --cor-perigo: #ff8a80;
-    --cor-perigo-texto: #2a0b08;
-  }
-}
-
+/* Estilos da tela de ofertas. Cores por token (globals.css, par claro/escuro, inclusive os de estado); tamanhos em rem. */
 .of-secao {
   margin: 0 0 var(--espaco-8);
 }

@@ -6,6 +6,8 @@ import {
   esquemaTexto,
   formatarPrecoBRL,
   garantirLinkAfiliado,
+  TEXTO_MAXIMO,
+  textoComLink,
   textoPossivelmenteDesatualizado,
 } from '@/dominio/ofertas'
 
@@ -208,5 +210,27 @@ describe('textoPossivelmenteDesatualizado', () => {
   it('avisa quando o preço atual ou o cupom atual não aparecem no texto', () => {
     expect(textoPossivelmenteDesatualizado({ ...base, precoOfertaCentavos: 12990 })).toBe(true)
     expect(textoPossivelmenteDesatualizado({ ...base, cupom: 'NOVO5' })).toBe(true)
+  })
+})
+
+describe('textoComLink', () => {
+  it('anexa o link de afiliado e devolve o texto pronto', () => {
+    expect(textoComLink('Promoção do dia', LINK)).toEqual({ ok: true, texto: `Promoção do dia\n\n${LINK}` })
+  })
+
+  it('não repete o link que o texto já tem', () => {
+    expect(textoComLink(`Promoção ${LINK}`, LINK)).toEqual({ ok: true, texto: `Promoção ${LINK}` })
+  })
+
+  it('aceita o texto que, com o link, fica exatamente no limite', () => {
+    const corpo = 'a'.repeat(TEXTO_MAXIMO - LINK.length - 1)
+    const r = textoComLink(`${corpo} ${LINK}`, LINK)
+    expect(r.ok).toBe(true)
+    if (r.ok) expect(r.texto).toHaveLength(TEXTO_MAXIMO)
+  })
+
+  it('recusa, com a mesma mensagem, o texto que passa do limite depois de anexar o link', () => {
+    const r = textoComLink('a'.repeat(TEXTO_MAXIMO - 10), LINK)
+    expect(r).toEqual({ ok: false, mensagem: `Com o link de afiliado da oferta, o texto passa de ${TEXTO_MAXIMO} caracteres. Encurte o texto.` })
   })
 })

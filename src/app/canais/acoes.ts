@@ -47,6 +47,8 @@ export async function criarCanalAction(anterior: EstadoFormularioCanal, formData
 
 export async function definirCanalAtivoAction(id: number, ativo: boolean): Promise<EstadoAcaoCanal> {
   if (!idValido(id)) return { erro: 'Canal inválido.' }
+  // Server action é chamada pela rede: o tipo `boolean` não vale em execução (o banco gravaria "false" como texto).
+  if (typeof ativo !== 'boolean') return { erro: 'Valor inválido para ativar ou desativar o canal.' }
   try {
     definirCanalAtivo(obterBanco(), obterAssinanteAtual().id, id, ativo)
   } catch (erro) {

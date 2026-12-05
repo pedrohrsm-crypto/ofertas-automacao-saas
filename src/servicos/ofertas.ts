@@ -4,7 +4,7 @@ import type { NomeProvedor } from '@/adaptadores/ia'
 import type { Banco } from '@/db/cliente'
 import { conferirLinhas } from '@/db/conferir'
 import { agendamentos, ofertas, type Oferta } from '@/db/schema'
-import { garantirLinkAfiliado, TEXTO_MAXIMO, type DadosOferta, type Tom } from '@/dominio/ofertas'
+import { garantirLinkAfiliado, textoComLink, type DadosOferta, type Tom } from '@/dominio/ofertas'
 
 /** Erro com mensagem própria para a tela (oferta inexistente, exclusão bloqueada...). */
 export class ErroOferta extends Error {
@@ -47,9 +47,11 @@ export function criarOferta(banco: Banco, assinanteId: number, dados: DadosOfert
 export function atualizarOferta(banco: Banco, assinanteId: number, id: number, dados: DadosOferta, agora: Date = new Date()): Oferta {
   const atual = exigirOferta(banco, assinanteId, id)
   // O texto salvo nunca fica com o link de afiliado antigo: ao trocar o link da oferta, o texto acompanha.
-  const textoGerado = atual.textoGerado !== null && atual.linkAfiliado !== dados.linkAfiliado ? garantirLinkAfiliado(atual.textoGerado, dados.linkAfiliado) : atual.textoGerado
-  if (textoGerado !== null && textoGerado.length > TEXTO_MAXIMO) {
-    throw new ErroOferta(`Com o novo link de afiliado, o texto salvo passa de ${TEXTO_MAXIMO} caracteres. Encurte o texto antes de trocar o link.`)
+  let textoGerado = atual.textoGerado
+  if (textoGerado !== null && atual.linkAfiliado !== dados.linkAfiliado) {
+    const novo = textoComLink(textoGerado, dados.linkAfiliado)
+    if (!novo.ok) throw new ErroOferta(`${novo.mensagem} O novo link de afiliado não cabe no texto salvo: encurte o texto antes de trocar o link.`)
+    textoGerado = novo.texto
   }
   const resultado = banco
     .update(ofertas)
@@ -106,13 +108,11 @@ export function salvarTexto(
   agora: Date = new Date(),
 ): Oferta {
   const oferta = exigirOferta(banco, assinanteId, id)
-  const final = garantirLinkAfiliado(texto, oferta.linkAfiliado)
-  if (final.length > TEXTO_MAXIMO) {
-    throw new ErroOferta(`Com o link de afiliado da oferta, o texto passa de ${TEXTO_MAXIMO} caracteres. Encurte o texto.`)
-  }
+  const final = textoComLink(texto, oferta.linkAfiliado)
+  if (!final.ok) throw new ErroOferta(final.mensagem)
   const resultado = banco
     .update(ofertas)
-    .set({ textoGerado: final, textoProvedor: provedor, atualizadaEm: agora.toISOString() })
+    .set({ textoGerado: final.texto, textoProvedor: provedor, atualizadaEm: agora.toISOString() })
     .where(daOferta(assinanteId, id))
     .run()
   conferirLinhas(resultado.changes, 1, `salvarTexto ${id}`)
