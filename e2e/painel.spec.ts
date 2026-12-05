@@ -185,9 +185,9 @@ test('telas do painel em qualquer largura: sem rolagem horizontal e com o conte�
   await page.goto('/historico')
   await expect(page.getByRole('table')).toBeVisible()
   await semRolagemHorizontal(page)
-  // Na tabela (desktop), Resultado e Modo ficam numa linha só: nada de "Enviad/o".
+  // Na tabela (desktop), os cabeçalhos e as colunas Resultado e Modo ficam numa linha só: nada de "Enviad/o" nem "Resultad/o".
   if ((page.viewportSize()?.width ?? 0) > 768) {
-    const celulas = page.locator('td[data-rotulo="Resultado"], td[data-rotulo="Modo"]')
+    const celulas = page.locator('th, td[data-rotulo="Resultado"], td[data-rotulo="Modo"]')
     await expect(celulas.first()).toBeVisible()
     for (const celula of await celulas.all()) {
       const linhas = await celula.evaluate((el) => {

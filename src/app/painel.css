@@ -286,6 +286,7 @@
 }
 
 .pn-tabela th {
+  white-space: nowrap;
   font-size: 0.875rem;
   color: var(--cor-texto-suave);
 }
