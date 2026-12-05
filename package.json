@@ -17,7 +17,8 @@
     "db:migrate": "tsx scripts/setup.ts migrar",
     "db:seed": "tsx scripts/setup.ts semear",
     "setup": "tsx scripts/setup.ts",
-    "worker": "tsx scripts/worker.ts"
+    "worker": "tsx scripts/worker.ts",
+    "capturas": "tsx scripts/capturas.ts"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
