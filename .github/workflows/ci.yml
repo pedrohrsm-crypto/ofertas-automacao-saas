@@ -40,7 +40,10 @@ jobs:
           if [ -z "$assuntos" ]; then echo "Nenhum commit novo no PR."; exit 0; fi
           # Prefixo de dois espaços: um assunto começando com `::` não vira comando de workflow.
           printf '%s\n' "$assuntos" | sed 's/^/  /'
-          if sem_issue="$(printf '%s\n' "$assuntos" | grep -vE '\(#[0-9]+\)$')"; then
+          # grep -v: 0 = há linhas sem (#issue), 1 = nenhuma, >1 = erro da ferramenta (issue #25).
+          rc=0; sem_issue="$(printf '%s\n' "$assuntos" | grep -vE '\(#[0-9]+\)$')" || rc=$?
+          if [ "$rc" -gt 1 ]; then echo "::error::grep falhou (exit $rc)."; exit 1; fi
+          if [ "$rc" -eq 0 ]; then
             printf '%s\n' "$sem_issue" | while IFS= read -r linha; do echo "::error::Commit sem (#issue) no fim do assunto: $linha"; done
             exit 1
           fi
