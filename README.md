@@ -4,7 +4,7 @@ SaaS de portfólio para afiliados: cadastre ofertas, gere o texto de divulgaçã
 
 ![Fluxo ponta a ponta: oferta, texto com IA, agendamento em 2 canais, fila, histórico e painel](docs/imagens/fluxo.gif)
 
-<!-- link-da-demo -->
+**Demonstração online (só telas, somente leitura):** https://ofertas-automacao-saas.vercel.app — dados fictícios do seed, nada é gravado e os envios são simulados. Para usar o fluxo completo, rode localmente (veja "Como rodar").
 
 > Projeto genérico de portfólio. Nomes, contatos e lojas do seed são fictícios (`@canal_demo`, `+55 11 90000-0000`, `Loja Exemplo`). Telegram, WhatsApp, Instagram e Facebook aparecem só como nome de canal, em texto, sem logo.
 

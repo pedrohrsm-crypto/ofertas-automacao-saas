@@ -1,6 +1,6 @@
 # Cronograma — ofertas-automacao-saas
 
-> Framework, capítulo 16. **Porte:** curto (dias a 2 semanas) · **Marco zero:** 2026-12-03 (brief do Maestro) · **Framework:** v2.0
+> Framework, capítulo 16. **Porte:** curto (dias a 2 semanas) · **Marco zero:** 2026-12-03 (brief do Maestro) · **Framework:** v2.0 · **Datas em UTC** (como o CI)
 
 ## 1. Datas fixas
 | Data | O quê | Por que não muda |
@@ -14,8 +14,8 @@
 | M0 · Esqueleto (Next.js, SQLite, seed, CI) | F1 | 2026-12-05 | 2026-12-04 | antecipado 1 dia, apesar de ~25 h bloqueado por permissão de commit (PR #13, `ae605cf`) |
 | Ofertas + IA e Canais + fila (em sequência, WIP 1) | F2, F3 | 2026-12-09 | 2026-12-04 | antecipado 5 dias (PRs #17 e #20) |
 | M1 · Painel, agendamento e histórico | F4 | 2026-12-11 | 2026-12-05 | antecipado 6 dias (PR #21, `b6aebb7`) |
-| Endurecimento: e2e ponta a ponta, README, prints, GIF | F5 | 2026-12-15 | | |
-| M2 · MVP publicado e aviso ao Maestro | PM | 2026-12-17 | | |
+| Endurecimento: e2e ponta a ponta, README, prints, GIF | F5 | 2026-12-15 | 2026-12-05 | antecipado 10 dias (PR #24, `a929067`) |
+| M2 · MVP publicado e aviso ao Maestro | PM | 2026-12-17 | 2026-12-05 | antecipado 12 dias; demo em https://ofertas-automacao-saas.vercel.app |
 
 ## 3. Premissas do calendário
 - Tempo de resposta do dono: não se aplica (D6).
