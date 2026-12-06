@@ -135,14 +135,13 @@ test.describe('casca e navegação', () => {
     }
   })
 
-  test('o menu inferior não cobre o fim do conteúdo (a página rola até o último elemento)', async ({ page }) => {
+  test('o menu inferior não cobre o fim do conteúdo (a página rola até o último elemento)', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'celular-360', 'o menu inferior só existe no celular; no desktop o menu é lateral')
     await page.goto('/historico')
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     const ultimo = (await page.locator('main > *:last-child').boundingBox())!
     const menu = (await page.getByRole('navigation', { name: 'Navegação principal' }).boundingBox())!
-    if ((page.viewportSize()?.width ?? 0) < 1024) {
-      expect(ultimo.y + ultimo.height).toBeLessThanOrEqual(menu.y)
-    }
+    expect(ultimo.y + ultimo.height).toBeLessThanOrEqual(menu.y)
   })
 
   test('o cabeçalho mostra o logotipo, o medidor "hoje: n de N" em mono, o selo de demonstração e o alternador', async ({ page }) => {
@@ -193,6 +192,7 @@ test.describe('casca e navegação', () => {
       await page.addInitScript((t) => window.localStorage.setItem('tema', t), tema)
       for (const caminho of ['/', '/ofertas', '/ofertas/nova', '/canais', '/agendamentos', '/historico']) {
         await page.goto(caminho)
+        await expect(page.locator('html'), `tema aplicado em ${caminho}`).toHaveAttribute('data-theme', tema)
         const larguras = await page.evaluate(() => ({ documento: document.documentElement.scrollWidth, janela: document.documentElement.clientWidth }))
         expect(larguras.documento, `rolagem horizontal em ${caminho} (${tema})`).toBeLessThanOrEqual(larguras.janela)
       }
