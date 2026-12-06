@@ -17,6 +17,16 @@ Levar `/`, `/agendamentos` e `/historico` ao guia visual, com o trilho da fila c
 - **Trilho:** horário, status, "tentativa n de 3" e intervalo vêm dos dados e das constantes existentes (`src/dominio/fila.ts`, plano do assinante); a tela não recalcula regra. Horizontal no desktop, vertical em 360 px. Falhou = coral + ✕ + "Falhou".
 - **Histórico:** destino mascarado em mono, status em chip, linhas de 48 px; o e2e de quebra de palavra continua verde.
 
+## Herdado da revisão da V0 (PR #34) — entra nesta frente
+- Ícones `lucide-react` dimensionados por CSS em rem (ex.: `.navegacao svg { width: 1.25rem; height: 1.25rem }`), não pela prop `size` em px (A12); vale para os componentes da casca que a V0 criou (`navegacao.tsx`, `selo-status.tsx`, `estado-vazio.tsx`, `alternador-tema.tsx`) e para `src/app/error.tsx`.
+- `tests/contraste-visual.test.ts`: acrescentar os pares de hover `--cor-erro` sobre `--cor-nav-ativo` e `--cor-marca` sobre `--cor-nav-ativo`.
+- `tests/guarda-cor-literal.test.ts`: a exceção compara o caminho relativo `src/app/globals.css`, não só o nome do arquivo (ver a guarda falhar com um `globals.css` plantado em outra pasta).
+- `e2e/casca.spec.ts`: o teste "menu inferior não cobre o fim" só roda em 360 px; o de "sem rolagem horizontal, tema claro" confere `data-theme` antes de medir.
+- As bordas de input das telas desta frente passam a usar o primitivo `.entrada` (borda ≥ 3:1).
+- Prints de evidência: `docs/gestao/redesign/prints-v1/` (360/1280 × claro/escuro).
+- A13 do guia (rótulo "Agenda" no menu inferior) é desvio aceito: não mude.
+- **Fronteira estendida para estes itens:** os arquivos acima de `src/componentes/**` e `tests/`, `e2e/casca.spec.ts`; `globals.css` e `primitivos.css` continuam fora.
+
 ## Critério de aceite (verificável)
 - [ ] Vitest do trilho (props → etiquetas, ordem, legenda do intervalo), visto falhando antes.
 - [ ] Suíte e2e inteira verde em 360 e 1280 px; asserção só muda onde o texto visível mudou (listada no PR).

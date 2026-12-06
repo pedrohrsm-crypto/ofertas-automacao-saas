@@ -22,7 +22,7 @@ Levar `/ofertas`, `/ofertas/nova`, `/ofertas/[id]` e `/canais` ao guia visual (f
 - [ ] Suíte e2e inteira verde em 360 e 1280 px; asserção só muda onde o texto visível mudou (listada no PR).
 - [ ] `git grep -nE "\b(of|ca|pn)-(botao|aviso|campo|selo)" src` vazio; apelidos antigos de token fora de `globals.css` (prova: `git grep` dos nomes antigos vazio); teste de guarda das classes visto falhando antes; `ofertas.css` e `canais.css` só com o que é da tela (ou apagados).
 - [ ] Teste novo, se houver lógica de apresentação nova (ex.: contador), visto falhando antes.
-- [ ] Prints 360/1280 × claro/escuro das quatro telas no PR.
+- [ ] Prints 360/1280 × claro/escuro das quatro telas em `docs/gestao/redesign/prints-v2/`, citados no PR.
 - [ ] Portões verdes, separados; template de PR; commits `tipo(visual-ofertas): texto (#31)`.
 
 ## Entrega
