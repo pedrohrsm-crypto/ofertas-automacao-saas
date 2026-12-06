@@ -61,6 +61,9 @@ const PARES: ReadonlyArray<readonly [string, string, number, string]> = [
   ['--cor-erro', '--cor-fundo', 4.5, 'erro (texto) sobre o fundo'],
   ['--cor-erro', '--cor-superficie', 4.5, 'erro sobre a superfície'],
   ['--cor-texto', '--cor-nav-ativo', 4.5, 'texto sobre o item ativo da navegação'],
+  // Hover dos botões secundário e de perigo: o fundo vira `--cor-nav-ativo` e o texto fica na cor da marca ou do erro
+  ['--cor-erro', '--cor-nav-ativo', 4.5, 'botão de perigo em hover (erro sobre o item ativo)'],
+  ['--cor-marca', '--cor-nav-ativo', 4.5, 'botão secundário em hover (marca sobre o item ativo)'],
   // Botão e chips cheios: texto sobre o preenchimento ≥ 4,5:1
   ['--cor-marca-texto', '--cor-marca', 4.5, 'botão primário (texto sobre a marca)'],
   ['--cor-chip-texto', '--cor-chip-marca', 4.5, 'chip cheio de marca'],
