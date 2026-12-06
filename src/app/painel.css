@@ -1,4 +1,173 @@
-/* Estilos do painel, dos agendamentos e do histórico. Cores por token (globals.css, par claro/escuro); tamanhos em rem. */
+/*
+ * Estilos do painel, dos agendamentos e do histórico. Só o que é destas telas: o resto vem dos primitivos (`primitivos.css`),
+ * do trilho (`src/componentes/trilho-fila.css`) e da casca. Cores por token (`globals.css`); tamanhos em rem.
+ */
+
+/* ---- Painel (`/`) ---- */
+.painel-titulo-secao {
+  margin: 0 0 var(--espaco-3);
+  font-size: var(--texto-h3);
+  line-height: 1.3;
+}
+
+.painel-uso .cartao {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.painel-uso .cartao p {
+  margin: 0;
+}
+
+.painel-numero {
+  font-family: var(--fonte-mono);
+  font-weight: 500;
+  font-size: var(--texto-h3);
+  line-height: 1.3;
+}
+
+.painel-atalhos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.painel-atalhos .botao {
+  width: 100%;
+}
+
+.painel-principal .cartao {
+  margin: 0;
+}
+
+.painel-envio {
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.painel-envio > p,
+.painel-envio-titulo {
+  margin: 0;
+}
+
+.painel-envio-titulo {
+  font-size: var(--texto-corpo);
+  line-height: 1.3;
+}
+
+/* Desktop: grade de 6 colunas (`.pagina-grade`): uso e próximos envios em largura total; últimos (4) e atalhos (2) lado a lado. */
+@media (min-width: 64rem) {
+  .painel-largo {
+    grid-column: 1 / -1;
+  }
+
+  .painel-principal {
+    grid-column: span 4;
+  }
+
+  .painel-lateral {
+    grid-column: span 2;
+  }
+}
+
+/* ---- Agendamentos e histórico ---- */
+.painel-secao {
+  margin: 0 0 var(--espaco-8);
+}
+
+.painel-texto {
+  margin: 0 0 var(--espaco-3);
+}
+
+.painel-acao {
+  display: grid;
+  gap: var(--espaco-4);
+  max-width: 40rem;
+}
+
+.painel-acao .aviso,
+.painel-acao p {
+  margin: 0;
+}
+
+.painel-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-4);
+}
+
+.painel-filtro .campo {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+  margin: 0;
+}
+
+.painel-filtro a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo);
+}
+
+/* "Cancelar agendamento" (dois passos): o resumo é o gatilho, a confirmação é o botão de perigo dentro do formulário. */
+.cancelar summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo);
+  color: var(--cor-erro);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.painel-tabela {
+  padding: 0;
+  overflow: hidden;
+}
+
+.painel-tabela .tabela-rolagem:focus-visible {
+  outline-offset: calc(-1 * var(--anel-foco));
+}
+
+/* Em 360 px a tabela rola dentro do cartão (sem rolagem na página). */
+.tabela-historico {
+  min-width: 52rem;
+}
+
+.tabela-historico td[data-rotulo='Oferta'],
+.tabela-historico td[data-rotulo='Canal'],
+.tabela-historico td[data-rotulo='Detalhe'] {
+  min-width: 9rem;
+}
+
+.tabela-historico caption {
+  padding: var(--espaco-3) var(--espaco-3) 0;
+  text-align: left;
+}
+
+/* Cabeçalhos e colunas curtas (resultado e modo): o navegador não pode partir a palavra para caber a tabela. */
+.tabela-historico th,
+.tabela-historico td[data-rotulo='Resultado'],
+.tabela-historico td[data-rotulo='Modo'],
+.tabela-historico td[data-rotulo='Data e hora'] {
+  white-space: nowrap;
+}
+
+.painel-paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin: var(--espaco-4) 0 0;
+}
+
+/*
+ * LEGADO `pn-*`: usado só pela seção "Agendar envio" do detalhe da oferta (`src/app/ofertas/[id]/`), que é da V2.
+ * A V2 troca estas classes pelos primitivos e apaga este bloco. Não use em tela nova.
+ */
 .pn-secao {
   margin: 0 0 var(--espaco-8);
 }
@@ -8,119 +177,9 @@
   font-size: 1.25rem;
 }
 
-.pn-grade {
-  display: grid;
-  gap: var(--espaco-6) var(--espaco-8);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-}
-
-.pn-cartao {
-  padding: var(--espaco-4);
-  border: var(--borda) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
-  display: grid;
-  gap: var(--espaco-2);
-}
-
-.pn-cartao p {
-  margin: 0;
-}
-
-.pn-numero {
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
 .pn-meta {
   color: var(--cor-texto-suave);
   font-size: 0.9375rem;
-}
-
-.pn-barra {
-  appearance: none;
-  width: 100%;
-  height: 0.75rem;
-  border: var(--borda) solid var(--cor-borda);
-  border-radius: 62.4375rem;
-  background: var(--cor-fundo);
-  overflow: hidden;
-}
-
-.pn-barra::-webkit-progress-bar {
-  background: var(--cor-fundo);
-}
-
-.pn-barra::-webkit-progress-value {
-  background: var(--cor-destaque);
-}
-
-.pn-barra::-moz-progress-bar {
-  background: var(--cor-destaque);
-}
-
-.pn-atalhos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-3);
-}
-
-.pn-lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--espaco-3);
-}
-
-.pn-item {
-  padding: var(--espaco-4);
-  border: var(--borda) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
-  display: grid;
-  gap: var(--espaco-2);
-}
-
-.pn-item h3 {
-  margin: 0;
-  font-size: 1.0625rem;
-}
-
-.pn-item p {
-  margin: 0;
-}
-
-.pn-selo {
-  display: inline-block;
-  padding: 0 var(--espaco-2);
-  border-radius: 62.4375rem;
-  border: var(--borda) solid var(--cor-borda);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.pn-selo-ok {
-  background: var(--cor-sucesso-fundo);
-  color: var(--cor-sucesso-texto);
-  border-color: transparent;
-}
-
-.pn-selo-atencao {
-  background: var(--cor-atencao-fundo);
-  color: var(--cor-atencao-texto);
-  border-color: transparent;
-}
-
-.pn-selo-erro {
-  background: var(--cor-erro-fundo);
-  color: var(--cor-erro-texto);
-  border-color: transparent;
 }
 
 .pn-botao {
@@ -141,17 +200,6 @@
 .pn-botao:disabled {
   opacity: 0.6;
   cursor: progress;
-}
-
-.pn-botao-secundario {
-  background: transparent;
-  color: var(--cor-destaque);
-}
-
-.pn-botao-perigo {
-  background: var(--cor-perigo);
-  border-color: var(--cor-perigo);
-  color: var(--cor-perigo-texto);
 }
 
 .pn-aviso {
@@ -179,14 +227,6 @@
   display: grid;
   gap: var(--espaco-4);
   max-width: 40rem;
-}
-
-.pn-filtro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--espaco-3);
-  margin: 0 0 var(--espaco-4);
 }
 
 .pn-campo {
@@ -247,83 +287,4 @@
   background: var(--cor-fundo);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.pn-paginacao {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espaco-3);
-  margin: var(--espaco-4) 0 0;
-}
-
-.pn-excluir summary {
-  cursor: pointer;
-  color: var(--cor-perigo);
-  font-weight: 600;
-  min-height: 2.75rem;
-  display: flex;
-  align-items: center;
-}
-
-.pn-tabela {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.pn-tabela th,
-.pn-tabela td {
-  padding: var(--espaco-2) var(--espaco-3);
-  border-bottom: var(--borda) solid var(--cor-borda);
-  text-align: left;
-  vertical-align: top;
-}
-
-/* Colunas curtas (selo e modo): o navegador não pode partir a palavra para caber a tabela. */
-.pn-tabela td[data-rotulo='Resultado'],
-.pn-tabela td[data-rotulo='Modo'] {
-  white-space: nowrap;
-}
-
-.pn-tabela th {
-  white-space: nowrap;
-  font-size: 0.875rem;
-  color: var(--cor-texto-suave);
-}
-
-/* Celular: cada linha da tabela vira um cartão, com o rótulo da coluna antes do valor (sem rolagem horizontal). */
-@media (max-width: 48rem) {
-  .pn-tabela,
-  .pn-tabela tbody,
-  .pn-tabela tr,
-  .pn-tabela td {
-    display: block;
-  }
-
-  .pn-tabela thead {
-    position: absolute;
-    width: 0.0625rem;
-    height: 0.0625rem;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .pn-tabela tr {
-    margin: 0 0 var(--espaco-3);
-    border: var(--borda) solid var(--cor-borda);
-    border-radius: var(--raio);
-    background: var(--cor-superficie);
-  }
-
-  .pn-tabela td {
-    border-bottom: 0;
-  }
-
-  .pn-tabela td::before {
-    content: attr(data-rotulo);
-    display: block;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--cor-texto-suave);
-  }
 }
