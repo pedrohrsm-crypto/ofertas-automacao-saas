@@ -16,6 +16,7 @@ Recapturar prints e GIF do visual novo e atualizar o README mantendo as mesmas s
 - [ ] `rm -f data/*.db && npm run setup && npm run build && npm run capturas` gera as imagens (saída no PR).
 - [ ] README com as mesmas seções da D7, os limites dos planos do seed (Grátis 20/dia, Pro 500/dia; `docs/GUIA_VISUAL.md`, A6) e o número de testes remedido, com data e SHA.
 - [ ] Passo "Sem nome de modelo de IA fora do CLAUDE.md e de .claude/" do CI verde (o padrão está em `.github/workflows/ci.yml`; rode o mesmo `git grep` localmente e cole a saída vazia no PR).
+- [ ] README declara as licenças das fontes (Inter, Space Grotesk e JetBrains Mono: SIL OFL 1.1) e dos ícones (`lucide-react`: ISC).
 - [ ] Portões verdes, separados; template de PR; commits `tipo(visual-readme): texto (#32)`.
 
 ## Entrega
