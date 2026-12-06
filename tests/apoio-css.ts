@@ -54,8 +54,10 @@ export function blocosCss(css: string, contexto: string[] = []): BlocoCss[] {
 /** Seletores onde a cor literal é permitida: os dois blocos de token de `globals.css`. */
 export const SELETORES_DE_TOKEN = [':root', '[data-theme="claro"]'] as const
 
-export function ehBlocoDeToken(bloco: BlocoCss): boolean {
-  return bloco.contexto.length === 0 && (SELETORES_DE_TOKEN as readonly string[]).includes(bloco.seletor)
+/** É o bloco de token? Só vale o PRIMEIRO `:root` e o PRIMEIRO `[data-theme="claro"]` do nível de cima (`anteriores`). */
+export function ehBlocoDeToken(bloco: BlocoCss, anteriores: readonly BlocoCss[] = []): boolean {
+  if (bloco.contexto.length !== 0 || !(SELETORES_DE_TOKEN as readonly string[]).includes(bloco.seletor)) return false
+  return !anteriores.some((outro) => outro.contexto.length === 0 && outro.seletor === bloco.seletor)
 }
 
 export function declaracoes(corpo: string): Map<string, string> {
@@ -69,9 +71,10 @@ export function declaracoes(corpo: string): Map<string, string> {
   return mapa
 }
 
-const COR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/g
+const PALAVRAS_DE_COR = 'white|black|red|green|blue|yellow|orange|purple|pink|brown|gray|grey|cyan|magenta|silver|gold|maroon|navy|teal|olive|lime|aqua|fuchsia|coral|salmon|tomato|crimson|indigo|violet|beige|ivory'
+const COR_LITERAL = new RegExp(`#[0-9a-fA-F]{3,8}\\b|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\\(|(?<=[:\\s(,])(?:${PALAVRAS_DE_COR})(?=[\\s;,)]|$)`, 'gi')
 
-/** Cores literais (`#hex`, `rgb(`, `rgba(`, `hsl(`, `hsla(`) em um trecho de CSS. */
+/** Cores literais (`#hex`, funções de cor, `color-mix(` e palavras de cor como `white`) em um trecho de CSS. */
 export function coresLiterais(trecho: string): string[] {
   return semComentarios(trecho).match(COR_LITERAL) ?? []
 }

@@ -5,7 +5,8 @@
  *  BOTÕES (44 px de altura, Inter 600; o foco vem de `:focus-visible` em globals.css)
  *   .botao                 primário: fundo da marca, texto contrastante. Ação principal da tela (uma por região).
  *   .botao.botao-secundario  contorno 1,5 px na cor do texto (claro: cor da marca). Ação alternativa.
- *   .botao.botao-perigo    ação destrutiva (excluir, cancelar). Sempre com texto dizendo a ação.
+ *   .botao.botao-perigo    ação destrutiva (excluir, cancelar): contorno e texto na cor de erro, para não se confundir com o
+ *                          primário (que é da mesma cor da marca). Sempre com texto dizendo a ação.
  *   Serve em <button> e em <a class="botao">. Desativado: atributo `disabled` ou `aria-disabled="true"`.
  *
  *  CAMPOS
@@ -78,9 +79,14 @@
 }
 
 .botao-perigo {
-  background: var(--cor-erro);
+  background: transparent;
   border-color: var(--cor-erro);
-  color: var(--cor-marca-texto);
+  color: var(--cor-erro);
+}
+
+.botao-perigo:hover {
+  background: var(--cor-nav-ativo);
+  filter: none;
 }
 
 .botao:disabled,

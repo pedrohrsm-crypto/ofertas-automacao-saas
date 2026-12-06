@@ -8,6 +8,11 @@
  *   .conteudo         <main>: margem 16/24/88 px, largura até 1200 px.
  */
 
+/* O menu inferior fixo não pode esconder o elemento que recebe foco ao rolar. */
+html {
+  scroll-padding-bottom: 5rem;
+}
+
 .casca {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -171,6 +176,10 @@
 
 /* ---- Desktop: menu lateral ---- */
 @media (min-width: 64rem) {
+  html {
+    scroll-padding-bottom: 0;
+  }
+
   .casca {
     grid-template-columns: var(--largura-menu) minmax(0, 1fr);
     grid-template-areas:

@@ -12,8 +12,9 @@ import { RAIZ, arquivosCss, blocosCss, coresLiterais, ehBlocoDeToken, lerCss } f
 export function violacoes(arquivo: string, css: string): string[] {
   const ehGlobals = path.basename(arquivo) === 'globals.css'
   const achadas: string[] = []
-  for (const bloco of blocosCss(css)) {
-    if (ehGlobals && ehBlocoDeToken(bloco)) continue
+  const blocos = blocosCss(css)
+  for (const [i, bloco] of blocos.entries()) {
+    if (ehGlobals && ehBlocoDeToken(bloco, blocos.slice(0, i))) continue
     for (const cor of coresLiterais(bloco.corpo)) achadas.push(`${arquivo} › ${bloco.seletor} › ${cor}`)
   }
   return achadas
@@ -28,6 +29,20 @@ describe('guarda de cor literal', () => {
   it('reprova cor em `globals.css` fora de `:root` e `[data-theme="claro"]`, inclusive `:root` dentro de @media', () => {
     expect(violacoes('src/app/globals.css', '.b { color: #fff }')).toHaveLength(1)
     expect(violacoes('src/app/globals.css', '@media (prefers-color-scheme: dark) { :root { --cor-fundo: #000 } }')).toHaveLength(1)
+  })
+
+  it('reprova funções de cor modernas, color-mix e palavras de cor', () => {
+    const css = '.a { color: white; background: oklch(0.2 0.1 20); border-color: color-mix(in srgb, red 50%, blue); fill: lab(50% 0 0); stroke: hwb(0 0% 0%) }'
+    expect(violacoes('src/app/x.css', css).length).toBeGreaterThanOrEqual(6)
+  })
+
+  it('não acusa nomes que só contêm uma palavra de cor (ex.: `--cor-marca`, `.vermelho-claro`, `var(--cor-erro)`)', () => {
+    expect(violacoes('src/app/x.css', '.red-alert, .bluebird { color: var(--cor-erro); border: 1px solid var(--cor-borda); background: transparent }')).toEqual([])
+  })
+
+  it('só o primeiro `:root` e o primeiro `[data-theme="claro"]` de `globals.css` aceitam cor literal', () => {
+    const css = ':root { --a: #fff } :root { --b: #000 } [data-theme="claro"] { --a: #000 } [data-theme="claro"] { --b: #fff }'
+    expect(violacoes('src/app/globals.css', css)).toHaveLength(2)
   })
 
   it('aceita cor nos dois blocos de token de `globals.css` e `var()` em qualquer lugar', () => {
