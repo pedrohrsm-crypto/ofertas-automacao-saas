@@ -1,12 +1,12 @@
 # Board — ofertas-automacao-saas
 
-> Mantido pelo PM (único escritor). Atualizado em 2026-12-05 (fechamento do MVP). WIP de execução: teto 2 (D5); **operando com 1** desde 04-Dez-2026 por orientação do Maestro (registrada na #4).
+> Mantido pelo PM (único escritor). Atualizado em 2026-12-06 (redesign visual, D8 #28). WIP de execução: teto 2 (D5); **operando com 1** desde 04-Dez-2026 por orientação do Maestro (registrada na #4).
 > Fonte de verdade das frentes: issues com label `frente`; estado pelas labels `estado:*`.
 
 | Coluna | Itens |
 |---|---|
-| Opções | — |
-| Pronta para começar | — |
+| Opções | — (redesign: plano em `docs/gestao/redesign/PLANO.md`, guia em `docs/GUIA_VISUAL.md`) |
+| Pronta para começar | #29 V0 fundação visual · #30 V1 painel · #31 V2 ofertas e canais · #32 V3 prints e README (em sequência, WIP 1) |
 | Execução (WIP 1) | — |
 | Integração | — |
 | Concluída | Base · #1 stack · #14 atribuição (PR #16) · #6 esqueleto + #15 guarda de commit (PR #13) · #18 template sem nome de modelo + guarda (PR #19) · #7 ofertas-ia (PR #17, `8e53b47`) · #8 canais-fila (PR #20, `9a9f73a`) · #9 painel (PR #21, `b6aebb7`) · #10 readme-demo (PR #24, `a929067`) · #22 e #25 guardas de grep · **M0 em 04-Dez, M1 e M2 em 05-Dez** |

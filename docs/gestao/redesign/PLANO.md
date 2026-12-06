@@ -3,7 +3,9 @@
 > PM · 06-Dez-2026 · base `main` `1a547f3` · ordem do Maestro (decisão do Pedro em 06-Dez-2026).
 > Método: cartão M e skill `gerencia` do framework; brief no modelo `brief-delegacao.md`; porte da sessão pela D-PM9
 > (o nome do modelo vai só na criação da sessão, nunca em arquivo).
-> **Estado:** aguardando o GUIA VISUAL do Estúdio. Nenhuma linha de visual é codada antes dele.
+> **Estado (06-Dez, 21:45 UTC):** guia recebido às 21:33 UTC e registrado em `docs/GUIA_VISUAL.md` (com as adaptações
+> A1–A10). Frentes abertas: V0 #29, V1 #30, V2 #31, V3 #32; briefs em `docs/gestao/briefs/V*.md`.
+> O prazo de 6 h venceu às 15:02 UTC; o aviso "BLOQUEIO" não pôde ser entregue ao Maestro (canal entre sessões recusado nesta sessão).
 
 ## 1. Inventário (medido em `1a547f3`, 06-Dez-2026, `wc -l` e `grep`)
 
@@ -38,12 +40,12 @@
 
 | # | Frente (branch) | Telas | Depende de | Porte (D-PM9) | Motivo do porte | demo |
 |---|---|---|---|---|---|---|
-| V0 | Fundação visual (`front/visual-base`) | casca, navegação, componentes compartilhados, `error.tsx` | guia visual | menor | D-PM9: não toca migration, pagamento nem segurança; o risco de projeto (contraste AA) fica coberto pela guarda de teste | sim |
-| V1 | Painel, agendamentos e histórico (`front/visual-painel`) | `/`, `/agendamentos`, `/historico` | V0 na `main` | menor | aplica primitivos prontos; `painel.css` encolhe | sim |
-| V2 | Ofertas e canais (`front/visual-ofertas`) | `/ofertas`, `/ofertas/nova`, `/ofertas/[id]`, `/canais` | V1 na `main` | menor | idem; leva a costura `of-*` + `pn-*` do detalhe | sim |
-| V3 | Prints, GIF, README e demo (`front/visual-readme`) | — | V2 na `main` | menor | roda `npm run capturas`, troca imagens, confere a demo | sim |
+| V0 #29 | Fundação visual (`front/visual-base`) | casca, navegação, componentes compartilhados, `error.tsx` | guia visual | menor | D-PM9: não toca migration, pagamento nem segurança; o risco de projeto (contraste AA) fica coberto pela guarda de teste | sim |
+| V1 #30 | Painel, agendamentos e histórico (`front/visual-painel`) | `/`, `/agendamentos`, `/historico` | V0 na `main` | menor | aplica primitivos prontos; `painel.css` encolhe | sim |
+| V2 #31 | Ofertas e canais (`front/visual-ofertas`) | `/ofertas`, `/ofertas/nova`, `/ofertas/[id]`, `/canais` | V1 na `main` | menor | idem; leva a costura `of-*` + `pn-*` do detalhe | sim |
+| V3 #32 | Prints, GIF, README e demo (`front/visual-readme`) | — | V2 na `main` | menor | roda `npm run capturas`, troca imagens, confere a demo | sim |
 
-### V0 · Fundação visual (brief completo depois do guia)
+### V0 · Fundação visual (resumo; o brief manda: `docs/gestao/briefs/V0-visual-base.md`)
 - **Toca:** `globals.css` (tokens do guia com par claro/escuro, escala tipográfica, espaçamento, raios,
   sombras), fontes por `next/font/local` com arquivo em `src/app/fontes/` (licença livre declarada no PR;
   nada de CDN em tempo de execução), `layout.tsx`, `navegacao.tsx` (incluindo a versão de 360 px),
