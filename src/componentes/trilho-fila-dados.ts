@@ -26,17 +26,17 @@ export interface EtapaTrilho {
   /** "tentativa 2 de 3" quando há nova tentativa; `null` caso contrário. */
   tentativa: string | null
   erro: string | null
-  /** Legenda do espaço mínimo entre este envio e o anterior; só nas etapas que ainda vão sair. */
+  /** Legenda do intervalo mínimo do plano, antes das etapas que ainda vão sair (exceto a primeira). */
   intervalo: string | null
 }
 
-/** "intervalo mínimo entre envios: 1 min 30 s" (o número é o do plano do assinante). */
+/** "intervalo mínimo do plano: 1 min 30 s" (o número é o do plano do assinante; a regra da fila é do plano, não um espaço garantido entre dois cartões). */
 export function legendaIntervalo(segundos: number): string {
-  if (segundos <= 0) return 'sem intervalo mínimo entre envios'
+  if (segundos <= 0) return 'sem intervalo mínimo no plano'
   const minutos = Math.floor(segundos / 60)
   const resto = segundos % 60
   const partes = [minutos > 0 ? `${minutos} min` : '', resto > 0 ? `${resto} s` : ''].filter(Boolean)
-  return `intervalo mínimo entre envios: ${partes.join(' ')}`
+  return `intervalo mínimo do plano: ${partes.join(' ')}`
 }
 
 /**

@@ -28,10 +28,10 @@ function item(parcial: Partial<ItemAgendamento> & Pick<ItemAgendamento, 'id' | '
 
 describe('legenda do intervalo mínimo entre envios', () => {
   it('diz segundos, minutos e a combinação, e o caso sem intervalo', () => {
-    expect(legendaIntervalo(10)).toBe('intervalo mínimo entre envios: 10 s')
-    expect(legendaIntervalo(60)).toBe('intervalo mínimo entre envios: 1 min')
-    expect(legendaIntervalo(90)).toBe('intervalo mínimo entre envios: 1 min 30 s')
-    expect(legendaIntervalo(0)).toBe('sem intervalo mínimo entre envios')
+    expect(legendaIntervalo(10)).toBe('intervalo mínimo do plano: 10 s')
+    expect(legendaIntervalo(60)).toBe('intervalo mínimo do plano: 1 min')
+    expect(legendaIntervalo(90)).toBe('intervalo mínimo do plano: 1 min 30 s')
+    expect(legendaIntervalo(0)).toBe('sem intervalo mínimo no plano')
   })
 })
 
@@ -76,8 +76,8 @@ describe('etapas do trilho', () => {
   })
 
   it('a legenda do intervalo vem só antes de quem ainda vai sair, e nunca antes da primeira etapa', () => {
-    expect(etapas.map((e) => e.intervalo)).toEqual([null, null, 'intervalo mínimo entre envios: 10 s', 'intervalo mínimo entre envios: 10 s'])
-    expect(montarEtapas([itens[2]!, itens[3]!], 10).map((e) => e.intervalo)).toEqual([null, 'intervalo mínimo entre envios: 10 s'])
+    expect(etapas.map((e) => e.intervalo)).toEqual([null, null, 'intervalo mínimo do plano: 10 s', 'intervalo mínimo do plano: 10 s'])
+    expect(montarEtapas([itens[2]!, itens[3]!], 10).map((e) => e.intervalo)).toEqual([null, 'intervalo mínimo do plano: 10 s'])
   })
 
   it('lista vazia não gera etapa', () => {
@@ -108,7 +108,7 @@ describe('componente TrilhoFila', () => {
 
   it('mostra a tentativa e a legenda do intervalo entre as etiquetas, e o horário em mono', () => {
     expect(html).toContain(`tentativa 2 de ${MAX_TENTATIVAS}`)
-    expect(html).toContain('intervalo mínimo entre envios: 1 min')
+    expect(html).toContain('intervalo mínimo do plano: 1 min')
     expect(html).toMatch(/<time class="mono" dateTime="2026-12-04T13:01:00.000Z">04\/12\/2026 10:01<\/time>/)
   })
 

@@ -19,7 +19,8 @@ function arquivosTsx(pasta: string): string[] {
 /** Elementos JSX com prop `size={...}` ou `size="..."`, no formato `arquivo › <Elemento`. */
 export function usosDePropSize(arquivo: string, fonte: string): string[] {
   const achados: string[] = []
-  for (const m of fonte.matchAll(/<([A-Z][A-Za-z0-9]*)\s[^>]*?\bsize=/g)) achados.push(`${arquivo} › <${m[1]}`)
+  // `=>` tem um `>` que encerraria o elemento antes da hora: sai da busca.
+  for (const m of fonte.replaceAll('=>', '').matchAll(/<([A-Z][A-Za-z0-9]*)\s[^>]*?\bsize=/g)) achados.push(`${arquivo} › <${m[1]}`)
   return achados
 }
 
@@ -27,6 +28,10 @@ describe('guarda de ícones: nada de `size` em px', () => {
   it('acusa a prop `size` em um elemento JSX', () => {
     expect(usosDePropSize('x.tsx', '<Tag size={32} strokeWidth={1.75} aria-hidden="true" />')).toEqual(['x.tsx › <Tag'])
     expect(usosDePropSize('x.tsx', '<Moon size="20" />')).toEqual(['x.tsx › <Moon'])
+  })
+
+  it('acusa `size` mesmo depois de uma prop com arrow function (o `>` de `=>` não encerra o elemento)', () => {
+    expect(usosDePropSize('x.tsx', '<Moon onClick={() => alternar()} size={20} />')).toEqual(['x.tsx › <Moon'])
   })
 
   it('não acusa ícone sem `size` nem outras props que terminam em "size"', () => {

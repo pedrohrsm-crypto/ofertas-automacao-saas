@@ -97,18 +97,16 @@
 @media (min-width: 64rem) {
   .trilho-horizontal {
     grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
-    gap: var(--espaco-4) 0;
+    gap: 0 var(--espaco-4);
   }
 
   .trilho-horizontal .trilho-etapa {
-    grid-template-rows: 1.5rem auto 1fr; /* a linha da legenda existe em todas, para as etiquetas alinharem */
-    padding: var(--espaco-3) var(--espaco-4) 0 0;
+    /* As 3 linhas (legenda, etiqueta, corpo) vêm da grade do trilho: a legenda pode quebrar linha sem encostar na etiqueta e as etiquetas alinham. */
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    padding: var(--espaco-3) 0 var(--espaco-4);
     border-left: 0;
     border-top: 0.25rem solid var(--trilho-cor);
-  }
-
-  .trilho-horizontal .trilho-etapa + .trilho-etapa {
-    padding-left: var(--espaco-4);
   }
 }
 
