@@ -25,13 +25,13 @@ Levar `/`, `/agendamentos` e `/historico` ao guia visual, com o trilho da fila c
 - As bordas de input das telas desta frente passam a usar o primitivo `.entrada` (borda ≥ 3:1).
 - Prints de evidência: `docs/gestao/redesign/prints-v1/` (360/1280 × claro/escuro).
 - A13 do guia (rótulo "Agenda" no menu inferior) é desvio aceito: não mude.
-- **Fronteira estendida para estes itens:** os arquivos acima de `src/componentes/**` e `tests/`, `e2e/casca.spec.ts`; `globals.css` e `primitivos.css` continuam fora.
+- **Fronteira estendida para estes itens (só para eles):** `src/componentes/navegacao.tsx`, `selo-status.tsx`, `estado-vazio.tsx`, `alternador-tema.tsx`, `src/componentes/casca.css` (regras de svg da casca), `src/app/error.tsx`, `tests/contraste-visual.test.ts`, `tests/guarda-cor-literal.test.ts`, `e2e/casca.spec.ts`; e uma **costura limitada em `src/app/primitivos.css`**: só `width`/`height` em rem nos seletores `.chip svg` e `.estado-vazio svg` (o resto de `primitivos.css` e todo o `globals.css` continuam fora).
 
 ## Critério de aceite (verificável)
 - [ ] Vitest do trilho (props → etiquetas, ordem, legenda do intervalo), visto falhando antes.
 - [ ] Suíte e2e inteira verde em 360 e 1280 px; asserção só muda onde o texto visível mudou (listada no PR).
 - [ ] `git grep -n "pn-botao\|pn-aviso\|pn-campo\|pn-selo" src/app/page.tsx src/app/agendamentos src/app/historico` vazio.
-- [ ] Prints 360/1280 × claro/escuro das três telas no PR.
+- [ ] Prints 360/1280 × claro/escuro das três telas em `docs/gestao/redesign/prints-v1/`, citados no PR.
 - [ ] Portões verdes, separados; template de PR; commits `tipo(visual-painel): texto (#30)`.
 
 ## Entrega
