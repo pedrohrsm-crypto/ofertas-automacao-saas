@@ -4,7 +4,7 @@
  */
 export function Carregando() {
   return (
-    <p role="status" className="subtitulo">
+    <p role="status" className="subtitulo mono">
       Carregando…
     </p>
   )

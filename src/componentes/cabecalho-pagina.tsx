@@ -6,7 +6,7 @@ interface Props {
 export function CabecalhoPagina({ titulo, subtitulo }: Props) {
   return (
     <>
-      <h1>{titulo}</h1>
+      <h1 className="titulo-pagina">{titulo}</h1>
       <p className="subtitulo">{subtitulo}</p>
     </>
   )
