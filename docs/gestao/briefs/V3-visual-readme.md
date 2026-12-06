@@ -15,7 +15,7 @@ Recapturar prints e GIF do visual novo e atualizar o README mantendo as mesmas s
 ## Critério de aceite (verificável)
 - [ ] `rm -f data/*.db && npm run setup && npm run build && npm run capturas` gera as imagens (saída no PR).
 - [ ] README com as mesmas seções da D7, os limites dos planos do seed (Grátis 20/dia, Pro 500/dia; `docs/GUIA_VISUAL.md`, A6) e o número de testes remedido, com data e SHA.
-- [ ] `git grep -nwiE 'sonnet|opus|haiku|anthropic' -- ':!CLAUDE.md' ':!.claude'` vazio (saída no PR).
+- [ ] Passo "Sem nome de modelo de IA fora do CLAUDE.md e de .claude/" do CI verde (o padrão está em `.github/workflows/ci.yml`; rode o mesmo `git grep` localmente e cole a saída vazia no PR).
 - [ ] Portões verdes, separados; template de PR; commits `tipo(visual-readme): texto (#32)`.
 
 ## Entrega

@@ -66,7 +66,7 @@
 ### V3
 - `rm -f data/*.db && npm run setup && npm run build && npm run capturas`; README com as mesmas seções da
   D7 e o número de testes remedido; demo na Vercel conferida (somente leitura, sem login, sem dado pessoal);
-  `git grep -nwiE 'sonnet|opus|haiku|anthropic' -- ':!CLAUDE.md' ':!.claude'` vazio.
+  guarda de nome de modelo do CI (`.github/workflows/ci.yml`) verde.
 
 ## 3. Regras que valem para todas as frentes
 - Nenhum teste removido, pulado ou enfraquecido; e2e muda só seletor e texto que mudaram.
