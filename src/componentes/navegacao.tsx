@@ -33,7 +33,7 @@ export function Navegacao() {
         {ITENS_NAVEGACAO.map(({ href, rotulo, rotuloCurto, Icone }) => (
           <li key={href}>
             <Link href={href} aria-label={rotulo} aria-current={estaAtivo(caminhoAtual, href) ? 'page' : undefined}>
-              <Icone size={20} strokeWidth={1.75} aria-hidden="true" />
+              <Icone strokeWidth={1.75} aria-hidden="true" />
               <span className="rotulo-longo" aria-hidden="true">
                 {rotulo}
               </span>

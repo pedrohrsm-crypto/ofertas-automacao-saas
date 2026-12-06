@@ -15,7 +15,7 @@ function Chip({ tom, texto }: { tom: Tom; texto: string }) {
   const Icone = ICONE[tom]
   return (
     <span className={CLASSE[tom]}>
-      <Icone size={16} strokeWidth={1.75} aria-hidden="true" />
+      <Icone strokeWidth={1.75} aria-hidden="true" />
       {texto}
     </span>
   )

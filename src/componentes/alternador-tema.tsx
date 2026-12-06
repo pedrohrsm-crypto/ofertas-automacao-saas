@@ -37,7 +37,7 @@ export function AlternadorTema() {
 
   return (
     <button type="button" className="alternador-tema" aria-pressed={claro} onClick={alternar}>
-      {claro ? <Sun size={20} strokeWidth={1.75} aria-hidden="true" /> : <Moon size={20} strokeWidth={1.75} aria-hidden="true" />}
+      {claro ? <Sun strokeWidth={1.75} aria-hidden="true" /> : <Moon strokeWidth={1.75} aria-hidden="true" />}
       Tema claro
     </button>
   )
