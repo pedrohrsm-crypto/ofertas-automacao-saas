@@ -1,6 +1,8 @@
 # Redesign visual da demo — inventário e plano de frentes
 
 > PM · 06-Dez-2026 · base `main` `1a547f3` · ordem do Maestro (decisão do Pedro em 06-Dez-2026).
+> Método: cartão M e skill `gerencia` do framework; brief no modelo `brief-delegacao.md`; porte da sessão pela D-PM9
+> (o nome do modelo vai só na criação da sessão, nunca em arquivo).
 > **Estado:** aguardando o GUIA VISUAL do Estúdio. Nenhuma linha de visual é codada antes dele.
 
 ## 1. Inventário (medido em `1a547f3`, 06-Dez-2026, `wc -l` e `grep`)
@@ -36,7 +38,7 @@
 
 | # | Frente (branch) | Telas | Depende de | Porte (D-PM9) | Motivo do porte | demo |
 |---|---|---|---|---|---|---|
-| V0 | Fundação visual (`front/visual-base`) | casca, navegação, componentes compartilhados, `error.tsx` | guia visual | maior | define tokens, fontes e primitivos que todas as telas herdam; contraste AA é decisão de projeto | sim |
+| V0 | Fundação visual (`front/visual-base`) | casca, navegação, componentes compartilhados, `error.tsx` | guia visual | menor | D-PM9: não toca migration, pagamento nem segurança; o risco de projeto (contraste AA) fica coberto pela guarda de teste | sim |
 | V1 | Painel, agendamentos e histórico (`front/visual-painel`) | `/`, `/agendamentos`, `/historico` | V0 na `main` | menor | aplica primitivos prontos; `painel.css` encolhe | sim |
 | V2 | Ofertas e canais (`front/visual-ofertas`) | `/ofertas`, `/ofertas/nova`, `/ofertas/[id]`, `/canais` | V1 na `main` | menor | idem; leva a costura `of-*` + `pn-*` do detalhe | sim |
 | V3 | Prints, GIF, README e demo (`front/visual-readme`) | — | V2 na `main` | menor | roda `npm run capturas`, troca imagens, confere a demo | sim |
@@ -76,4 +78,4 @@
 | Guia não chega em 6 h | 2×3 | "BLOQUEIO: sem guia visual" ao Maestro às 6 h |
 | Fonte do guia sem licença livre para arquivo local | 2×2 | trocar pela alternativa livre mais próxima e registrar no PR |
 | Cor da paleta reprova AA em um tema | 3×2 | guarda de contraste em V0; ajustar o tom mantendo o matiz e registrar |
-| Limite de uso das sessões (#4) | 3×2 | WIP 1; V1–V3 com porte menor |
+| Limite de uso das sessões (#4) | 3×2 | WIP 1; todas as frentes com porte menor (D-PM9) |
