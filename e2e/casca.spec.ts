@@ -173,6 +173,21 @@ test.describe('casca e navegação', () => {
     expect(pedidosExternos, 'nenhum pedido a domínio externo (fontes incluídas)').toEqual([])
   })
 
+  test('ao trocar de tela o servidor é consultado de novo, para o medidor do cabeçalho não ficar velho', async ({ page }) => {
+    const pedidos: string[] = []
+    page.on('request', (pedido) => {
+      const cabecalhos = pedido.headers()
+      const ehRsc = cabecalhos['rsc'] === '1' && cabecalhos['next-router-prefetch'] === undefined
+      if (ehRsc && new URL(pedido.url()).pathname === '/canais') pedidos.push(pedido.url())
+    })
+    await page.goto('/')
+    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Canais', exact: true }).click()
+    await expect(page).toHaveURL('/canais')
+    // Um pedido para trocar de tela e outro (`router.refresh`) para renderizar o layout, onde mora o medidor.
+    await expect.poll(() => pedidos.length).toBeGreaterThanOrEqual(2)
+    await expect(page.getByRole('banner').getByText(/^hoje: \d+ de \d+$/)).toBeVisible()
+  })
+
   for (const tema of ['escuro', 'claro'] as const) {
     test(`sem rolagem horizontal em todas as telas, tema ${tema}`, async ({ page }) => {
       await page.addInitScript((t) => window.localStorage.setItem('tema', t), tema)

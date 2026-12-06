@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google'
 import Link from 'next/link'
 import { AlternadorTema } from '@/componentes/alternador-tema'
+import { AtualizarAoNavegar } from '@/componentes/atualizar-ao-navegar'
 import { MedidorUso } from '@/componentes/medidor-uso'
 import { Navegacao } from '@/componentes/navegacao'
 import { SeloDemo } from '@/componentes/selo-demo'
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </div>
           </header>
           <Navegacao />
+          <AtualizarAoNavegar />
           <main id="conteudo" className="conteudo">
             {children}
           </main>
