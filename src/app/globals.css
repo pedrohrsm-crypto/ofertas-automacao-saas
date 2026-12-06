@@ -1,61 +1,144 @@
-/* Tokens de cor (par claro/escuro) e espaçamento. Nenhuma cor fora daqui. */
-:root {
-  color-scheme: light dark;
-  --cor-fundo: #f6f7f9;
-  --cor-superficie: #ffffff;
-  --cor-texto: #1b1f24;
-  --cor-texto-suave: #4f5864;
-  --cor-borda: #d6dae0;
-  --cor-destaque: #1f5fbf;
-  --cor-destaque-texto: #ffffff;
-  --cor-selo-fundo: #fff2cc;
-  --cor-selo-texto: #5c4300;
-  --cor-foco: #1f5fbf;
-  /* Estados (avisos de erro, sucesso e atenção; ação destrutiva). */
-  --cor-erro-fundo: #fdecec;
-  --cor-erro-texto: #8a1c1c;
-  --cor-sucesso-fundo: #e5f5e8;
-  --cor-sucesso-texto: #17562a;
-  --cor-atencao-fundo: #fff2cc;
-  --cor-atencao-texto: #5c4300;
-  --cor-perigo: #b3261e;
-  --cor-perigo-texto: #ffffff;
+/*
+ * Tokens e base do app (guia visual, parte 2 vence a parte 1: docs/GUIA_VISUAL.md).
+ *
+ * REGRA: cor literal (#hex, rgb(, rgba(, hsl(, oklch(, color-mix(, palavra de cor) só existe nos dois blocos abaixo,
+ * um único `:root` (escuro, o padrão; também guarda os tokens sem cor) e um único `[data-theme="claro"]`.
+ * O resto do CSS do projeto usa `var(--...)`; o teste `tests/guarda-cor-literal.test.ts` reprova o contrário
+ * e `tests/contraste-visual.test.ts` confere o contraste AA de cada par nos dois temas.
+ *
+ * Tamanhos em rem (base 16 px): 1 px = 0,0625rem.
+ */
 
+/* ---- Tema escuro (padrão: vale sem JavaScript e sem escolha salva) ---- */
+:root {
+  color-scheme: dark;
+
+  /* Superfícies e texto */
+  --cor-fundo: #2b0f17;
+  --cor-superficie: #3a1822;
+  --cor-texto: #fff0e8;
+  --cor-texto-suave: #e7c3be;
+  --cor-borda: #5a2a35;
+  --cor-borda-controle: #a8707c;
+  --cor-nav-ativo: #4a1f2b;
+
+  /* Marca e estados (texto/ícone sobre fundo ou superfície) */
+  --cor-marca: #ff7a66;
+  --cor-marca-texto: #2b0f17;
+  --cor-sucesso: #6fdca8;
+  --cor-atencao: #ffc56b;
+  --cor-erro: #ff7a66; /* igual à marca: o erro SEMPRE vem com ícone ✕ e a palavra, nunca só a cor */
+  --cor-foco: #ffc56b;
+
+  /* Chips cheios: preenchimento + texto vinho */
+  --cor-chip-marca: #ff7a66;
+  --cor-chip-ok: #6fdca8;
+  --cor-chip-atencao: #ffc56b;
+  --cor-chip-texto: #2b0f17;
+
+  /* Sombra: nenhuma no escuro (separa por superfície e borda) */
+  --sombra-cartao: none;
+
+  /* Apelidos antigos que as telas ainda usam; a V2 apaga o último uso e estas linhas no mesmo PR */
+  --cor-destaque: var(--cor-marca);
+  --cor-destaque-texto: var(--cor-marca-texto);
+  --cor-selo-fundo: var(--cor-chip-atencao);
+  --cor-selo-texto: var(--cor-chip-texto);
+  --cor-erro-fundo: var(--cor-superficie);
+  --cor-erro-texto: var(--cor-erro);
+  --cor-sucesso-fundo: var(--cor-superficie);
+  --cor-sucesso-texto: var(--cor-sucesso);
+  --cor-atencao-fundo: var(--cor-superficie);
+  --cor-atencao-texto: var(--cor-atencao);
+  --cor-perigo: var(--cor-erro);
+  --cor-perigo-texto: var(--cor-marca-texto);
+
+  /* ---- Tokens sem cor (iguais nos dois temas) ---- */
+  /* Fontes: as variáveis `--fonte-*-carregada` vêm de `next/font` (autohospedadas) no <html> */
+  --fonte-titulo: var(--fonte-titulo-carregada), system-ui, sans-serif;
+  --fonte-corpo: var(--fonte-corpo-carregada), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fonte-mono: var(--fonte-mono-carregada), ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --fonte: var(--fonte-corpo);
+
+  /* Escala tipográfica (rem; base 16 px) */
+  --texto-display: 3rem;
+  --texto-h1: 2.25rem;
+  --texto-h2: 1.75rem;
+  --texto-h3: 1.25rem;
+  --texto-corpo: 1rem;
+  --texto-pequeno: 0.875rem;
+
+  /* Espaçamento: --espaco-N = N × 0,25rem (4, 8, 16, 24, 32, 48, 88, 120 px do guia; o 3 é antigo e fica) */
   --espaco-1: 0.25rem;
   --espaco-2: 0.5rem;
   --espaco-3: 0.75rem;
   --espaco-4: 1rem;
   --espaco-6: 1.5rem;
   --espaco-8: 2rem;
-  --raio: 0.5rem;
+  --espaco-12: 3rem;
+  --espaco-22: 5.5rem;
+  --espaco-30: 7.5rem;
+
+  /* Raios: cartão 24 px, controle 12 px, pílula */
+  --raio-cartao: 1.5rem;
+  --raio-controle: 0.75rem;
+  --raio-pilula: 62.5rem;
+  --raio: var(--raio-controle);
+
+  /* Bordas, foco, alvos */
   --borda: 0.0625rem;
-  --largura-conteudo: 70rem;
-  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --borda-controle: 0.09375rem; /* 1,5 px */
+  --anel-foco: 0.125rem;
+  --anel-afastamento: 0.125rem;
+  --alvo: 2.75rem; /* 44 px: altura mínima de botão, campo e item de menu */
+  --linha-tabela: 3rem; /* 48 px */
+
+  /* Grade */
+  --largura-conteudo: 75rem; /* 1200 px */
+  --largura-menu: 15rem;
+  --margem-pagina: 1rem; /* 16 px em 360 */
 }
 
-@media (prefers-color-scheme: dark) {
+/* ---- Tema claro (par): ativado por `data-theme="claro"` no <html> ---- */
+[data-theme='claro'] {
+  color-scheme: light;
+
+  --cor-fundo: #fff0e8;
+  --cor-superficie: #ffffff;
+  --cor-texto: #2b0f17;
+  --cor-texto-suave: #6e3a40;
+  --cor-borda: #ebcfc6;
+  --cor-borda-controle: #9c6b70;
+  --cor-nav-ativo: #ffe1d6;
+
+  --cor-marca: #b4232f;
+  --cor-marca-texto: #ffffff;
+  --cor-sucesso: #11663f;
+  --cor-atencao: #8a5a00;
+  --cor-erro: #b4232f;
+  --cor-foco: #b4232f;
+
+  --cor-chip-marca: #b4232f;
+  --cor-chip-ok: #11663f;
+  --cor-chip-atencao: #8a5a00;
+  --cor-chip-texto: #ffffff;
+
+  --sombra-cartao: 0 0.375rem 1.25rem rgba(43, 15, 23, 0.08);
+}
+
+@media (min-width: 40rem) {
   :root {
-    --cor-fundo: #111418;
-    --cor-superficie: #1a1f25;
-    --cor-texto: #e8ebef;
-    --cor-texto-suave: #a9b2bd;
-    --cor-borda: #333b45;
-    --cor-destaque: #7fb0ff;
-    --cor-destaque-texto: #0b1220;
-    --cor-selo-fundo: #4a3a0a;
-    --cor-selo-texto: #ffe9a8;
-    --cor-foco: #7fb0ff;
-    --cor-erro-fundo: #3a1414;
-    --cor-erro-texto: #ffb4b4;
-    --cor-sucesso-fundo: #12301b;
-    --cor-sucesso-texto: #a8e6b8;
-    --cor-atencao-fundo: #4a3a0a;
-    --cor-atencao-texto: #ffe9a8;
-    --cor-perigo: #ff8a80;
-    --cor-perigo-texto: #2a0b08;
+    --margem-pagina: 1.5rem; /* 24 px no tablet */
   }
 }
 
+@media (min-width: 64rem) {
+  :root {
+    --margem-pagina: 5.5rem; /* 88 px no desktop */
+  }
+}
+
+/* ---- Base ---- */
 *,
 *::before,
 *::after {
@@ -71,108 +154,84 @@ body {
 body {
   background: var(--cor-fundo);
   color: var(--cor-texto);
-  font-family: var(--fonte);
-  font-size: 1rem;
-  line-height: 1.5;
+  font-family: var(--fonte-corpo);
+  font-size: var(--texto-corpo);
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  margin: 0 0 var(--espaco-2);
+}
+
+h1 {
+  font-size: var(--texto-h1);
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: var(--texto-h2);
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: var(--texto-h3);
+  line-height: 1.3;
+}
+
+/* Telas estreitas: o h1 de 36 px não pode estourar palavras longas em 360 px. */
+@media (max-width: 39.99rem) {
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  h2 {
+    font-size: 1.375rem;
+  }
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+small {
+  font-size: var(--texto-pequeno);
+  line-height: 1.45;
+}
+
 a {
-  color: var(--cor-destaque);
+  color: var(--cor-marca);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 :focus-visible {
-  outline: 0.1875rem solid var(--cor-foco);
-  outline-offset: 0.125rem;
+  outline: var(--anel-foco) solid var(--cor-foco);
+  outline-offset: var(--anel-afastamento);
 }
 
 .pular-para-conteudo {
   position: absolute;
   left: var(--espaco-2);
   top: -10rem;
+  z-index: 10;
   padding: var(--espaco-2) var(--espaco-3);
   background: var(--cor-superficie);
-  border-radius: var(--raio);
+  border-radius: var(--raio-controle);
 }
 
 .pular-para-conteudo:focus {
   top: var(--espaco-2);
-}
-
-.cabecalho {
-  background: var(--cor-superficie);
-  border-bottom: var(--borda) solid var(--cor-borda);
-}
-
-.cabecalho-interno {
-  max-width: var(--largura-conteudo);
-  margin: 0 auto;
-  padding: var(--espaco-3) var(--espaco-4);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espaco-2) var(--espaco-4);
-}
-
-.marca {
-  font-weight: 700;
-  font-size: 1.125rem;
-  color: var(--cor-texto);
-  text-decoration: none;
-}
-
-.selo-demo {
-  display: inline-block;
-  padding: var(--espaco-1) var(--espaco-2);
-  border-radius: 62.4375rem;
-  background: var(--cor-selo-fundo);
-  color: var(--cor-selo-texto);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.navegacao {
-  flex-basis: 100%;
-}
-
-.navegacao ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-1);
-}
-
-.navegacao a {
-  display: inline-block;
-  padding: var(--espaco-2) var(--espaco-3);
-  border-radius: var(--raio);
-  color: var(--cor-texto);
-  text-decoration: none;
-  min-height: 2.75rem;
-  line-height: 1.75rem;
-}
-
-.navegacao a:hover {
-  background: var(--cor-fundo);
-}
-
-.navegacao a[aria-current='page'] {
-  background: var(--cor-destaque);
-  color: var(--cor-destaque-texto);
-}
-
-.conteudo {
-  max-width: var(--largura-conteudo);
-  margin: 0 auto;
-  padding: var(--espaco-6) var(--espaco-4) var(--espaco-8);
-}
-
-.conteudo h1 {
-  margin: 0 0 var(--espaco-2);
-  font-size: 1.75rem;
-  line-height: 1.2;
 }
 
 .subtitulo {
@@ -180,20 +239,18 @@ a {
   color: var(--cor-texto-suave);
 }
 
-.estado-vazio {
-  padding: var(--espaco-8) var(--espaco-4);
-  border: var(--borda) dashed var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
-  text-align: center;
+/* Números, horários, contadores, limites e rótulos de status: JetBrains Mono 500 */
+.mono {
+  font-family: var(--fonte-mono);
+  font-weight: 500;
 }
 
-.estado-vazio h2 {
-  margin: 0 0 var(--espaco-2);
-  font-size: 1.125rem;
-}
-
-.estado-vazio p {
-  margin: 0;
-  color: var(--cor-texto-suave);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

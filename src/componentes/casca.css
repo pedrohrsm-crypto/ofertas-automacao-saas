@@ -1,0 +1,245 @@
+/*
+ * Casca do app: cabeçalho, navegação (lateral no desktop, inferior no celular) e área de conteúdo.
+ * Só `var(--...)`: a cor literal mora em `src/app/globals.css`.
+ *
+ *   .casca            grade da página: cabeçalho em cima; menu à esquerda (≥ 64rem) ou fixo embaixo (celular); conteúdo.
+ *   .cabecalho        logotipo tipográfico + etiqueta, selo de demonstração, medidor do uso do dia e alternador de tema.
+ *   .navegacao        os 5 itens (ícone + rótulo); `aria-current="page"` marca o ativo com a etiqueta da marca à esquerda.
+ *   .conteudo         <main>: margem 16/24/88 px, largura até 1200 px.
+ */
+
+/* O menu inferior fixo não pode esconder o elemento que recebe foco ao rolar. */
+html {
+  scroll-padding-bottom: 5rem;
+}
+
+.casca {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'cabecalho'
+    'conteudo';
+  min-height: 100vh;
+}
+
+/* ---- Cabeçalho ---- */
+.cabecalho {
+  grid-area: cabecalho;
+  background: var(--cor-fundo);
+  border-bottom: var(--borda) solid var(--cor-borda);
+}
+
+.cabecalho-interno {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding: var(--espaco-3) var(--margem-pagina);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+/* Etiqueta coral do logotipo: pílula com furo, só decorativa. */
+.marca-etiqueta {
+  display: inline-block;
+  width: 1.75rem;
+  height: 1rem;
+  position: relative;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-chip-marca);
+}
+
+.marca-etiqueta::after {
+  content: '';
+  position: absolute;
+  left: 0.25rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  border-radius: 50%;
+  background: var(--cor-fundo);
+}
+
+.cabecalho-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin-left: auto;
+}
+
+.medidor-uso {
+  margin: 0;
+  font-family: var(--fonte-mono);
+  font-weight: 500;
+  font-size: var(--texto-pequeno);
+  color: var(--cor-texto);
+}
+
+.selo-demo {
+  display: inline-block;
+  padding: var(--espaco-1) var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-chip-atencao);
+  color: var(--cor-chip-texto);
+  font-size: var(--texto-pequeno);
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.alternador-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo);
+  padding: 0 var(--espaco-3);
+  border: var(--borda-controle) solid var(--cor-borda-controle);
+  border-radius: var(--raio-controle);
+  background: transparent;
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.alternador-tema[aria-pressed='true'] {
+  background: var(--cor-nav-ativo);
+}
+
+/* ---- Navegação: celular (menu inferior) ---- */
+.navegacao {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  background: var(--cor-superficie);
+  border-top: var(--borda) solid var(--cor-borda);
+}
+
+.navegacao ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.navegacao a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: 3.5rem;
+  padding: var(--espaco-1);
+  color: var(--cor-texto);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.navegacao a[aria-current='page'] {
+  background: var(--cor-nav-ativo);
+  box-shadow: inset 0 0.1875rem 0 var(--cor-chip-marca);
+}
+
+.rotulo-longo {
+  display: none;
+}
+
+/* ---- Conteúdo ---- */
+.conteudo {
+  grid-area: conteudo;
+  width: 100%;
+  max-width: calc(var(--largura-conteudo) + 2 * var(--margem-pagina));
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--margem-pagina) 6.5rem;
+}
+
+.conteudo h1 {
+  margin: 0 0 var(--espaco-2);
+}
+
+/* ---- Desktop: menu lateral ---- */
+@media (min-width: 64rem) {
+  html {
+    scroll-padding-bottom: 0;
+  }
+
+  .casca {
+    grid-template-columns: var(--largura-menu) minmax(0, 1fr);
+    grid-template-areas:
+      'cabecalho cabecalho'
+      'navegacao conteudo';
+    grid-template-rows: auto 1fr;
+  }
+
+  .cabecalho-interno {
+    padding-left: var(--espaco-6);
+    padding-right: var(--espaco-6);
+  }
+
+  .navegacao {
+    grid-area: navegacao;
+    position: static;
+    padding: var(--espaco-4);
+    border-top: 0;
+    border-right: var(--borda) solid var(--cor-borda);
+    background: var(--cor-fundo);
+  }
+
+  .navegacao ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-1);
+    position: sticky;
+    top: var(--espaco-4);
+  }
+
+  .navegacao a {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--espaco-3);
+    min-height: var(--alvo);
+    padding: 0 var(--espaco-3);
+    border-radius: var(--raio-controle);
+    font-size: var(--texto-corpo);
+  }
+
+  .navegacao a:hover {
+    background: var(--cor-superficie);
+  }
+
+  .navegacao a[aria-current='page'] {
+    background: var(--cor-nav-ativo);
+    box-shadow: inset 0.25rem 0 0 var(--cor-chip-marca);
+  }
+
+  .rotulo-curto {
+    display: none;
+  }
+
+  .rotulo-longo {
+    display: inline;
+  }
+
+  .conteudo {
+    padding-bottom: var(--espaco-8);
+    margin: 0;
+    max-width: calc(var(--largura-conteudo) + var(--margem-pagina));
+  }
+}
