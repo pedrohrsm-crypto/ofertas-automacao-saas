@@ -13,13 +13,14 @@ Levar `/ofertas`, `/ofertas/nova`, `/ofertas/[id]` e `/canais` ao guia visual (f
 
 ## Fronteira
 - **Toca:** `src/app/ofertas/**`, `src/app/canais/**`, o que sobrar de `pn-*` em `src/app/painel.css` usado só pelo detalhe da oferta, e2e destas telas.
-- **Não toca:** `globals.css`, `primitivos.css` (falta de primitivo vira observação no PR), telas da V1, domínio, serviços, banco, adaptadores.
+- **Toca também (costura com a V0):** em `src/app/globals.css`, **só** as linhas dos apelidos antigos de token (`--cor-*`, `--espaco-*`, `--raio`), apagadas quando o último uso sair; e **novo** teste de guarda que reprova classe de primitivo (`botao`, `aviso`, `campo`, `selo`) definida em CSS fora de `primitivos.css`.
+- **Não toca:** o resto de `globals.css`, `primitivos.css` (falta de primitivo vira observação no PR), telas da V1, domínio, serviços, banco, adaptadores.
 - **Prévia:** contador `n / 2000` lê `TEXTO_MAXIMO` de `src/dominio/ofertas.ts`; desconto ao vivo usa `descontoPercentual` do domínio (nada recalculado na tela). Selo "modo simulado" quando o provedor for o simulado; nenhum texto visível nomeia fornecedor de IA.
 - **Canais:** ícone genérico (megafone, balão, envelope), tipo do canal só em texto, selo "real"/"simulado"; nunca logo.
 
 ## Critério de aceite (verificável)
 - [ ] Suíte e2e inteira verde em 360 e 1280 px; asserção só muda onde o texto visível mudou (listada no PR).
-- [ ] `git grep -nE "\b(of|ca)-(botao|aviso|campo|selo)" src` vazio; `ofertas.css` e `canais.css` só com o que é da tela (ou apagados).
+- [ ] `git grep -nE "\b(of|ca|pn)-(botao|aviso|campo|selo)" src` vazio; apelidos antigos de token fora de `globals.css` (prova: `git grep` dos nomes antigos vazio); teste de guarda das classes visto falhando antes; `ofertas.css` e `canais.css` só com o que é da tela (ou apagados).
 - [ ] Teste novo, se houver lógica de apresentação nova (ex.: contador), visto falhando antes.
 - [ ] Prints 360/1280 × claro/escuro das quatro telas no PR.
 - [ ] Portões verdes, separados; template de PR; commits `tipo(visual-ofertas): texto (#31)`.

@@ -32,8 +32,8 @@
    `ca-*`), um por frente do MVP. É a 2ª+ ocorrência de duplicação de estilo → o redesign consolida em
    **um** conjunto de primitivos e cria guarda (ver V0).
 2. **`/ofertas/[id]` mistura `of-*` e `pn-*`:** a tela fica numa frente só (V2) para não ter dois escritores.
-3. **e2e por papel e rótulo** (154 usos de `getByRole/Label/Text`; 6 `locator()`, dos quais 1 por
-   `data-rotulo`): o redesign quase não quebra seletor. Texto visível que mudar muda o e2e no mesmo PR.
+3. **e2e por papel e rótulo** (164 ocorrências de `getByRole/Label/Text`, por
+   `grep -rhoE 'getBy(Role|Label|Text)' e2e | wc -l`; 7 linhas com `locator(`, por `grep -rh 'locator(' e2e | wc -l`): o redesign quase não quebra seletor. Texto visível que mudar muda o e2e no mesmo PR.
 4. **Prints e GIF** saem de `npm run capturas` (`scripts/capturas.ts`): refazer é rodar o script, não editar.
 
 ## 2. Frentes (WIP 1, D5; em sequência)
@@ -45,18 +45,8 @@
 | V2 #31 | Ofertas e canais (`front/visual-ofertas`) | `/ofertas`, `/ofertas/nova`, `/ofertas/[id]`, `/canais` | V1 na `main` | menor | idem; leva a costura `of-*` + `pn-*` do detalhe | sim |
 | V3 #32 | Prints, GIF, README e demo (`front/visual-readme`) | — | V2 na `main` | menor | roda `npm run capturas`, troca imagens, confere a demo | sim |
 
-### V0 · Fundação visual (resumo; o brief manda: `docs/gestao/briefs/V0-visual-base.md`)
-- **Toca:** `globals.css` (tokens do guia com par claro/escuro, escala tipográfica, espaçamento, raios,
-  sombras), fontes por `next/font/local` com arquivo em `src/app/fontes/` (licença livre declarada no PR;
-  nada de CDN em tempo de execução), `layout.tsx`, `navegacao.tsx` (incluindo a versão de 360 px),
-  componentes de `src/componentes/**`, **novo** `src/app/primitivos.css` (botão, campo, aviso, selo,
-  cartão, lista, tabela, barra) e `error.tsx`.
-- **Não toca:** `painel.css`, `ofertas.css`, `canais.css` e as páginas (V1/V2); domínio, serviços, banco.
-- **Guardas novas (teste Vitest):** (a) nenhuma cor literal (`#hex`, `rgb(`, `hsl(`) em CSS fora dos blocos
-  de token de `globals.css`; (b) contraste AA (≥ 4,5:1 texto, ≥ 3:1 foco e bordas de controle) calculado
-  dos pares de token, nos dois temas. Ambas vistas falhando antes de passar.
-- **Aceite:** portões verdes; e2e inteiro verde sem mudar asserção (só seletor/texto que mudou); foco
-  visível em todo controle; 360 px e 1280 px sem rolagem horizontal; e2e novo emulando `dark` e `light`.
+### V0 · Fundação visual
+O escopo, a fronteira e o aceite estão em `docs/gestao/briefs/V0-visual-base.md` (issue #29), que vale sobre este plano.
 
 ### V1 e V2
 - Trocam `pn-*` / `of-*` / `ca-*` pelos primitivos de V0, aplicam o layout do guia às telas e **apagam** as
@@ -77,7 +67,7 @@
 ## 4. Riscos
 | Risco | P×I | Resposta |
 |---|---|---|
-| Guia não chega em 6 h | 2×3 | "BLOQUEIO: sem guia visual" ao Maestro às 6 h |
+| Guia não chega em 6 h | — | **Encerrado:** materializou (prazo vencido às 15:02 UTC) e resolvido com o guia às 21:33 UTC |
 | Fonte do guia sem licença livre para arquivo local | 2×2 | trocar pela alternativa livre mais próxima e registrar no PR |
 | Cor da paleta reprova AA em um tema | 3×2 | guarda de contraste em V0; ajustar o tom mantendo o matiz e registrar |
 | Limite de uso das sessões (#4) | 3×2 | WIP 1; todas as frentes com porte menor (D-PM9) |
