@@ -1,0 +1,116 @@
+/*
+ * Trilho da fila (componente-assinatura). Só `var(--...)`: a cor literal mora em `src/app/globals.css`.
+ *
+ *   .trilho                 <ol> das etapas; `.trilho-vertical` = sempre em coluna; `.trilho-horizontal` = colunas no desktop (≥ 64rem).
+ *   .trilho-etapa           um envio. A linha ao lado/acima leva a cor do status (a palavra e o ícone no chip dizem o mesmo: cor nunca é o único sinal).
+ *   .trilho-intervalo       legenda do intervalo mínimo entre envios, antes da etapa que ainda vai sair.
+ *   .trilho-etiqueta        a pílula com furo e o horário em mono (primitivo `.etiqueta`).
+ *   .trilho-corpo           o cartão do envio: título, canal, status, tentativa, horários, erro e ações.
+ */
+.trilho {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-6);
+}
+
+.trilho-etapa {
+  --trilho-cor: var(--cor-borda-controle);
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  min-width: 0;
+  padding-left: var(--espaco-4);
+  border-left: 0.25rem solid var(--trilho-cor);
+}
+
+.trilho-etapa-pendente,
+.trilho-etapa-enviando {
+  --trilho-cor: var(--cor-atencao);
+}
+
+.trilho-etapa-enviado {
+  --trilho-cor: var(--cor-sucesso);
+}
+
+.trilho-etapa-falhou {
+  --trilho-cor: var(--cor-erro);
+}
+
+.trilho-intervalo {
+  grid-row: 1;
+  margin: 0 0 var(--espaco-2);
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-pequeno);
+  line-height: 1.45;
+}
+
+.trilho-etiqueta {
+  grid-row: 2;
+  justify-self: start;
+  margin: 0 0 var(--espaco-2);
+  font-size: var(--texto-pequeno);
+  line-height: 1.45;
+}
+
+.trilho-corpo {
+  grid-row: 3;
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  border: var(--borda) solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+}
+
+.trilho-corpo > p,
+.trilho-corpo > h3 {
+  margin: 0;
+}
+
+.trilho-titulo {
+  font-size: var(--texto-corpo);
+  line-height: 1.3;
+}
+
+.trilho-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.trilho-corpo .aviso {
+  margin: 0;
+}
+
+.trilho-corpo .aviso svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Painel em tela larga: a fila vira uma linha do tempo em colunas, a linha de cima leva a cor do status. */
+@media (min-width: 64rem) {
+  .trilho-horizontal {
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    gap: 0 var(--espaco-4);
+  }
+
+  .trilho-horizontal .trilho-etapa {
+    /* As 3 linhas (legenda, etiqueta, corpo) vêm da grade do trilho: a legenda pode quebrar linha sem encostar na etiqueta e as etiquetas alinham. */
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    padding: var(--espaco-3) 0 var(--espaco-4);
+    border-left: 0;
+    border-top: 0.25rem solid var(--trilho-cor);
+  }
+}
+
+/* Fila longa (agendamentos): coluna única, com largura de leitura. */
+.trilho-vertical {
+  max-width: 48rem;
+}

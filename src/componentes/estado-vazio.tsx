@@ -9,7 +9,7 @@ interface Props {
 export function EstadoVazio({ titulo, children }: Props) {
   return (
     <section className="estado-vazio" aria-label={titulo}>
-      <Tag size={32} strokeWidth={1.75} aria-hidden="true" />
+      <Tag strokeWidth={1.75} aria-hidden="true" />
       <h2>{titulo}</h2>
       <p>{children}</p>
     </section>

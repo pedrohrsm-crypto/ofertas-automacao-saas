@@ -28,10 +28,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
     <>
       <CabecalhoPagina titulo="Histórico" subtitulo="Cada tentativa de envio, com o resultado. O destino aparece mascarado." />
 
-      <form method="get" className="pn-filtro" aria-label="Filtrar o histórico">
-        <div className="pn-campo">
-          <label htmlFor="filtro-canal">Canal</label>
-          <select id="filtro-canal" name="canal" defaultValue={filtro.canalId === undefined ? '' : String(filtro.canalId)}>
+      <form method="get" className="painel-filtro" aria-label="Filtrar o histórico">
+        <div className="campo">
+          <label htmlFor="filtro-canal" className="rotulo">
+            Canal
+          </label>
+          <select id="filtro-canal" name="canal" className="entrada" defaultValue={filtro.canalId === undefined ? '' : String(filtro.canalId)}>
             <option value="">Todos</option>
             {canais.map((canal) => (
               <option key={canal.id} value={canal.id}>
@@ -40,9 +42,11 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
             ))}
           </select>
         </div>
-        <div className="pn-campo">
-          <label htmlFor="filtro-resultado">Resultado</label>
-          <select id="filtro-resultado" name="status" defaultValue={filtro.status ?? ''}>
+        <div className="campo">
+          <label htmlFor="filtro-resultado" className="rotulo">
+            Resultado
+          </label>
+          <select id="filtro-resultado" name="status" className="entrada" defaultValue={filtro.status ?? ''}>
             <option value="">Todos</option>
             {STATUS_ENVIO_PAINEL.map((status) => (
               <option key={status} value={status}>
@@ -51,7 +55,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
             ))}
           </select>
         </div>
-        <button type="submit" className="pn-botao pn-botao-secundario">
+        <button type="submit" className="botao botao-secundario">
           Filtrar
         </button>
         {comFiltro && <Link href="/historico">Limpar filtros</Link>}
@@ -67,53 +71,57 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
         )
       ) : (
         <>
-          <p className="pn-meta" role="status">
+          <p className="texto-apoio" role="status">
             {total === 1 ? '1 tentativa' : `${total} tentativas`} · página {pagina} de {totalPaginas}
           </p>
-          <table className="pn-tabela">
-            <caption className="pn-meta">Tentativas de envio, da mais recente para a mais antiga</caption>
-            <thead>
-              <tr>
-                <th scope="col">Data e hora</th>
-                <th scope="col">Oferta</th>
-                <th scope="col">Canal</th>
-                <th scope="col">Resultado</th>
-                <th scope="col">Modo</th>
-                <th scope="col">Detalhe</th>
-              </tr>
-            </thead>
-            <tbody>
-              {itens.map((item) => (
-                <tr key={item.id}>
-                  <td data-rotulo="Data e hora">
-                    <time dateTime={item.criadoEm}>{formatarDataHora(item.criadoEm)}</time>
-                  </td>
-                  <td data-rotulo="Oferta">
-                    <Link href={`/ofertas/${item.ofertaId}`}>{item.ofertaTitulo}</Link>
-                  </td>
-                  <td data-rotulo="Canal">
-                    {item.canalNome}
-                    <br />
-                    <span className="pn-meta">
-                      {ROTULOS_CANAL[item.canalTipo]} · {item.destinoMascarado}
-                    </span>
-                  </td>
-                  <td data-rotulo="Resultado">
-                    <SeloStatusEnvio status={item.status} />
-                  </td>
-                  <td data-rotulo="Modo">{ROTULOS_MODO_ENVIO[item.modo]}</td>
-                  <td data-rotulo="Detalhe">{item.detalhe}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="cartao painel-tabela">
+            <div className="tabela-rolagem" role="region" aria-label="Tentativas de envio" tabIndex={0}>
+              <table className="tabela tabela-historico">
+                <caption className="texto-apoio texto-pequeno">Tentativas de envio, da mais recente para a mais antiga</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Data e hora</th>
+                    <th scope="col">Oferta</th>
+                    <th scope="col">Canal</th>
+                    <th scope="col">Resultado</th>
+                    <th scope="col">Modo</th>
+                    <th scope="col">Detalhe</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {itens.map((item) => (
+                    <tr key={item.id}>
+                      <td data-rotulo="Data e hora">
+                        <time className="mono" dateTime={item.criadoEm}>{formatarDataHora(item.criadoEm)}</time>
+                      </td>
+                      <td data-rotulo="Oferta">
+                        <Link href={`/ofertas/${item.ofertaId}`}>{item.ofertaTitulo}</Link>
+                      </td>
+                      <td data-rotulo="Canal">
+                        {item.canalNome}
+                        <br />
+                        <span className="texto-apoio texto-pequeno">
+                          {ROTULOS_CANAL[item.canalTipo]} · <span className="mono">{item.destinoMascarado}</span>
+                        </span>
+                      </td>
+                      <td data-rotulo="Resultado">
+                        <SeloStatusEnvio status={item.status} />
+                      </td>
+                      <td data-rotulo="Modo">{ROTULOS_MODO_ENVIO[item.modo]}</td>
+                      <td data-rotulo="Detalhe">{item.detalhe}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
           {totalPaginas > 1 && (
-            <nav className="pn-paginacao" aria-label="Páginas do histórico">
-              {pagina > 1 ? <Link href={link(pagina - 1)}>Página anterior</Link> : <span className="pn-meta">Página anterior</span>}
+            <nav className="painel-paginacao" aria-label="Páginas do histórico">
+              {pagina > 1 ? <Link href={link(pagina - 1)}>Página anterior</Link> : <span className="texto-apoio">Página anterior</span>}
               <span>
                 Página {pagina} de {totalPaginas}
               </span>
-              {pagina < totalPaginas ? <Link href={link(pagina + 1)}>Próxima página</Link> : <span className="pn-meta">Próxima página</span>}
+              {pagina < totalPaginas ? <Link href={link(pagina + 1)}>Próxima página</Link> : <span className="texto-apoio">Próxima página</span>}
             </nav>
           )}
         </>

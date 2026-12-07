@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { connection } from 'next/server'
-import { CartaoAgendamento } from '@/componentes/cartoes-painel'
 import { CabecalhoPagina } from '@/componentes/cabecalho-pagina'
 import { EstadoVazio } from '@/componentes/estado-vazio'
+import { TrilhoFila } from '@/componentes/trilho-fila'
+import { montarEtapas } from '@/componentes/trilho-fila-dados'
 import { obterBanco } from '@/db/cliente'
 import { AGENDAMENTOS_MAXIMO, lerFiltroAgendamentos, ROTULOS_STATUS_AGENDAMENTO, STATUS_AGENDAMENTO_PAINEL } from '@/dominio/painel'
 import { obterAssinanteAtual } from '@/lib/assinante-atual'
@@ -17,27 +18,34 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
   await connection() // consulta ao SQLite na requisição, não no build
   const filtro = lerFiltroAgendamentos(await searchParams)
   const banco = obterBanco()
-  const { itens, cortada } = listarAgendamentos(banco, obterAssinanteAtual(banco).id, filtro)
+  const assinante = obterAssinanteAtual(banco)
+  const { itens, cortada } = listarAgendamentos(banco, assinante.id, filtro)
 
   return (
     <>
       <CabecalhoPagina titulo="Agendamentos" subtitulo="A fila de envios, com o horário e o resultado de cada um." />
 
-      <section className="pn-secao" aria-labelledby="titulo-processar">
-        <h2 id="titulo-processar">Processar a fila</h2>
-        <p className="pn-meta">
+      <section className="painel-secao" aria-labelledby="titulo-processar">
+        <h2 id="titulo-processar" className="painel-titulo-secao">
+          Processar a fila
+        </h2>
+        <p className="texto-apoio painel-texto">
           O que já passou do horário sai quando a fila é processada: aqui, por este botão, ou continuamente pelo worker (<code>npm run worker</code>). O limite
           diário e o intervalo entre envios são os do seu plano.
         </p>
         <BotaoProcessarFila />
       </section>
 
-      <section className="pn-secao" aria-labelledby="titulo-lista">
-        <h2 id="titulo-lista">Agendamentos</h2>
-        <form method="get" className="pn-filtro" aria-label="Filtrar agendamentos">
-          <div className="pn-campo">
-            <label htmlFor="filtro-status">Situação</label>
-            <select id="filtro-status" name="status" defaultValue={filtro.status ?? ''}>
+      <section className="painel-secao" aria-labelledby="titulo-lista">
+        <h2 id="titulo-lista" className="painel-titulo-secao">
+          Agendamentos
+        </h2>
+        <form method="get" className="painel-filtro" aria-label="Filtrar agendamentos">
+          <div className="campo">
+            <label htmlFor="filtro-status" className="rotulo">
+              Situação
+            </label>
+            <select id="filtro-status" name="status" className="entrada" defaultValue={filtro.status ?? ''}>
               <option value="">Todas</option>
               {STATUS_AGENDAMENTO_PAINEL.map((status) => (
                 <option key={status} value={status}>
@@ -46,7 +54,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
               ))}
             </select>
           </div>
-          <button type="submit" className="pn-botao pn-botao-secundario">
+          <button type="submit" className="botao botao-secundario">
             Filtrar
           </button>
           {filtro.status && <Link href="/agendamentos">Limpar filtro</Link>}
@@ -61,15 +69,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
             </EstadoVazio>
           )
         ) : (
-          <ul className="pn-lista" aria-label="Agendamentos">
-            {itens.map((item) => (
-              <CartaoAgendamento key={item.id} item={item}>
-                {item.status === 'pendente' && <BotaoCancelar agendamentoId={item.id} titulo={item.ofertaTitulo} />}
-              </CartaoAgendamento>
-            ))}
-          </ul>
+          <TrilhoFila
+            etapas={montarEtapas(itens, assinante.plano.intervaloMinimoSegundos)}
+            rotulo="Agendamentos"
+            disposicao="vertical"
+            acoes={(etapa) => etapa.status === 'pendente' && <BotaoCancelar agendamentoId={etapa.id} titulo={etapa.titulo} />}
+          />
         )}
-        {cortada && <p className="pn-meta">Mostrando os {AGENDAMENTOS_MAXIMO} primeiros. Use o filtro para ver os outros.</p>}
+        {cortada && <p className="texto-apoio painel-texto">Mostrando os {AGENDAMENTOS_MAXIMO} primeiros. Use o filtro para ver os outros.</p>}
       </section>
     </>
   )

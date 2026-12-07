@@ -243,3 +243,14 @@ html {
     max-width: calc(var(--largura-conteudo) + var(--margem-pagina));
   }
 }
+
+/*
+ * ---- Tamanho dos ícones (A12: rem por CSS, nunca a prop `size` em px) ----
+ * Ícones de linha da casca: 1,25rem (20 px). Os de chip, aviso e estado vazio são primitivos e ficam em `src/app/primitivos.css`.
+ */
+.navegacao svg,
+.alternador-tema svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}

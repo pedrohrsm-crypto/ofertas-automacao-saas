@@ -8,9 +8,12 @@ import { RAIZ, arquivosCss, blocosCss, coresLiterais, ehBlocoDeToken, lerCss } f
  * (inclusive um `:root` dentro de `@media`), só `var(--...)`.
  */
 
+const CAMINHO_GLOBALS = 'src/app/globals.css'
+
 /** Cores literais fora dos blocos de token de `globals.css`, no formato `arquivo › seletor › cor`. */
 export function violacoes(arquivo: string, css: string): string[] {
-  const ehGlobals = path.basename(arquivo) === 'globals.css'
+  // Só o caminho exato (relativo à raiz) tem a exceção: um `globals.css` em outra pasta não ganha passe livre.
+  const ehGlobals = arquivo.split(path.sep).join('/') === CAMINHO_GLOBALS
   const achadas: string[] = []
   const blocos = blocosCss(css)
   for (const [i, bloco] of blocos.entries()) {
@@ -52,6 +55,13 @@ describe('guarda de cor literal', () => {
 
   it('não aceita cor num `:root` de outro arquivo (a exceção é só de `globals.css`)', () => {
     expect(violacoes('src/app/outro.css', ':root { --cor-x: #fff }')).toHaveLength(1)
+  })
+
+  it('a exceção vale só para o caminho `src/app/globals.css`: um `globals.css` em outra pasta é acusado', () => {
+    const css = ':root { --cor-x: #fff } [data-theme="claro"] { --cor-x: #000 }'
+    expect(violacoes('src/app/globals.css', css)).toEqual([])
+    expect(violacoes('src/componentes/globals.css', css)).toHaveLength(2)
+    expect(violacoes('src/app/ofertas/globals.css', css)).toHaveLength(2)
   })
 
   it('nenhum `src/**/*.css` do projeto tem cor literal fora dos blocos de token', () => {
