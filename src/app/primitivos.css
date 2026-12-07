@@ -183,6 +183,8 @@ textarea.entrada {
 
 .aviso svg {
   flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
   margin-top: 0.125rem;
 }
 
@@ -218,6 +220,8 @@ textarea.entrada {
 
 .chip svg {
   flex: none;
+  width: 1rem;
+  height: 1rem;
 }
 
 .chip-ok {
@@ -381,6 +385,8 @@ textarea.entrada {
 }
 
 .estado-vazio svg {
+  width: 2rem;
+  height: 2rem;
   color: var(--cor-marca);
 }
 

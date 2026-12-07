@@ -103,6 +103,7 @@ describe('componente TrilhoFila', () => {
 
   it('falhou diz "Falhou" com o ícone ✕ no chip de erro, e o erro vem como texto', () => {
     expect(html).toMatch(/chip chip-erro[^>]*>.*Falhou/)
+    expect(html).toMatch(/<span class="chip chip-erro"><svg[^>]*lucide-x/)
     expect(html).toContain('Token recusado.')
   })
 
