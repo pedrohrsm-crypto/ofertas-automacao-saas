@@ -3,9 +3,10 @@
 > PM · 06-Dez-2026 · base `main` `1a547f3` · ordem do Maestro (decisão do Pedro em 06-Dez-2026).
 > Método: cartão M e skill `gerencia` do framework; brief no modelo `brief-delegacao.md`; porte da sessão pela D-PM9
 > (o nome do modelo vai só na criação da sessão, nunca em arquivo).
-> **Estado (06-Dez, 21:45 UTC):** guia recebido às 21:33 UTC e registrado em `docs/GUIA_VISUAL.md` (com as adaptações
-> A1–A10). Frentes abertas: V0 #29, V1 #30, V2 #31, V3 #32; briefs em `docs/gestao/briefs/V*.md`.
-> O prazo de 6 h venceu às 15:02 UTC; o aviso "BLOQUEIO" não pôde ser entregue ao Maestro (canal entre sessões recusado nesta sessão).
+> **Estado (07-Dez, 21:05 UTC):** V0 (#29, PR #34), V1 (#30, PR #36) e V2 (#31, PR #37) integradas na `main` (`b308f26`);
+> V3 (#32) em execução. O alerta de cota semanal (`allowed_warning`) segurou a V3 de 07-Dez 02:30 a 21:01 UTC, até o Maestro
+> esclarecer que é aviso, não bloqueio. Os briefs V1 e V2 em arquivo foram sincronizados com o corpo das issues #30 e #31,
+> que foram a fonte durante a execução.
 
 ## 1. Inventário (medido em `1a547f3`, 06-Dez-2026, `wc -l` e `grep`)
 

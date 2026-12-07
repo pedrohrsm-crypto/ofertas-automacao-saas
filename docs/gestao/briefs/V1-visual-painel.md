@@ -13,7 +13,7 @@ Levar `/`, `/agendamentos` e `/historico` ao guia visual, com o trilho da fila c
 
 ## Fronteira
 - **Toca:** `src/app/page.tsx`, `src/componentes/cartoes-painel.tsx`, **novo** componente do trilho da fila em `src/componentes/`, `src/app/agendamentos/**`, `src/app/historico/**`, `src/app/painel.css` (fica só com o que é destas telas; regras `pn-*` duplicadas dos primitivos são apagadas), e2e destas telas.
-- **Não toca:** `globals.css` e `primitivos.css` (falta de primitivo vira observação no PR, não edição; o PM decide), `src/app/ofertas/**` e `src/app/canais/**` (V2; a seção de agendar do detalhe da oferta usa `pn-*` — mantenha as classes que ela usa até a V2), domínio, serviços, banco, adaptadores.
+- **Não toca:** `globals.css` e `primitivos.css`, salvo a costura limitada do item herdado abaixo (falta de primitivo vira observação no PR, não edição; o PM decide), `src/app/ofertas/**` e `src/app/canais/**` (V2; a seção de agendar do detalhe da oferta usa `pn-*` — mantenha as classes que ela usa até a V2), domínio, serviços, banco, adaptadores.
 - **Trilho:** horário, status, "tentativa n de 3" e intervalo vêm dos dados e das constantes existentes (`src/dominio/fila.ts`, plano do assinante); a tela não recalcula regra. Horizontal no desktop, vertical em 360 px. Falhou = coral + ✕ + "Falhou".
 - **Histórico:** destino mascarado em mono, status em chip, linhas de 48 px; o e2e de quebra de palavra continua verde.
 
@@ -25,7 +25,7 @@ Levar `/`, `/agendamentos` e `/historico` ao guia visual, com o trilho da fila c
 - As bordas de input das telas desta frente passam a usar o primitivo `.entrada` (borda ≥ 3:1).
 - Prints de evidência: `docs/gestao/redesign/prints-v1/` (360/1280 × claro/escuro).
 - A13 do guia (rótulo "Agenda" no menu inferior) é desvio aceito: não mude.
-- **Fronteira estendida para estes itens (só para eles):** `src/componentes/navegacao.tsx`, `selo-status.tsx`, `estado-vazio.tsx`, `alternador-tema.tsx`, `src/componentes/casca.css` (regras de svg da casca), `src/app/error.tsx`, `tests/contraste-visual.test.ts`, `tests/guarda-cor-literal.test.ts`, `e2e/casca.spec.ts`; e uma **costura limitada em `src/app/primitivos.css`**: só `width`/`height` em rem nos seletores `.chip svg` e `.estado-vazio svg` (o resto de `primitivos.css` e todo o `globals.css` continuam fora).
+- **Fronteira estendida para estes itens (só para eles):** `src/componentes/navegacao.tsx`, `selo-status.tsx`, `estado-vazio.tsx`, `alternador-tema.tsx`, `src/componentes/casca.css` (regras de svg da casca), `src/app/error.tsx`, `tests/contraste-visual.test.ts`, `tests/guarda-cor-literal.test.ts`, `e2e/casca.spec.ts`; e uma **costura limitada em `src/app/primitivos.css`**: só `width`/`height` em rem nos seletores `.chip svg`, `.estado-vazio svg` e `.aviso svg` (este último acrescentado pelo PM em 07-Dez-2026, revisão do PR #36) (o resto de `primitivos.css` e todo o `globals.css` continuam fora).
 
 ## Critério de aceite (verificável)
 - [ ] Vitest do trilho (props → etiquetas, ordem, legenda do intervalo), visto falhando antes.
