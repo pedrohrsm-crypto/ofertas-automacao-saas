@@ -1,15 +1,15 @@
 # Board — ofertas-automacao-saas
 
-> Mantido pelo PM (único escritor). Atualizado em 2026-12-07 (redesign visual, D8 #28: V0–V2 integradas, V3 em execução). WIP de execução: teto 2 (D5); **operando com 1** desde 04-Dez-2026 por orientação do Maestro (registrada na #4).
+> Mantido pelo PM (único escritor). Atualizado em 2026-12-07 (redesign visual, D8 #28: V0–V3 integradas; redesign concluído). WIP de execução: teto 2 (D5); **operando com 1** desde 04-Dez-2026 por orientação do Maestro (registrada na #4).
 > Fonte de verdade das frentes: issues com label `frente`; estado pelas labels `estado:*`.
 
 | Coluna | Itens |
 |---|---|
-| Opções | — (redesign: plano em `docs/gestao/redesign/PLANO.md`, guia em `docs/GUIA_VISUAL.md`) |
+| Opções | #41 melhorias visuais vistas nos prints da V3 · #38 guarda de primitivos (prefixo de 4+ letras) |
 | Pronta para começar | — |
-| Execução (WIP 1) | #32 V3 prints, GIF e README (sessão `session_016M95sdT97jvZTXQk2f9NpQ`) |
+| Execução (WIP 1) | — |
 | Integração | — |
-| Concluída | **Redesign:** #29 V0 fundação visual (PR #34, `2321370`) · #30 V1 painel, agendamentos e histórico (PR #36, `ff92921`) · #31 V2 ofertas e canais (PR #37, `b308f26`) · Base · #1 stack · #14 atribuição (PR #16) · #6 esqueleto + #15 guarda de commit (PR #13) · #18 template sem nome de modelo + guarda (PR #19) · #7 ofertas-ia (PR #17, `8e53b47`) · #8 canais-fila (PR #20, `9a9f73a`) · #9 painel (PR #21, `b6aebb7`) · #10 readme-demo (PR #24, `a929067`) · #22 e #25 guardas de grep · **M0 em 04-Dez, M1 e M2 em 05-Dez** |
+| Concluída | **Redesign:** #29 V0 fundação visual (PR #34, `2321370`) · #30 V1 painel, agendamentos e histórico (PR #36, `ff92921`) · #31 V2 ofertas e canais (PR #37, `b308f26`) · #32 V3 prints, GIF e README (PR #40, `41c45f2`) · Base · #1 stack · #14 atribuição (PR #16) · #6 esqueleto + #15 guarda de commit (PR #13) · #18 template sem nome de modelo + guarda (PR #19) · #7 ofertas-ia (PR #17, `8e53b47`) · #8 canais-fila (PR #20, `9a9f73a`) · #9 painel (PR #21, `b6aebb7`) · #10 readme-demo (PR #24, `a929067`) · #22 e #25 guardas de grep · **M0 em 04-Dez, M1 e M2 em 05-Dez** |
 | Entregue | Demo na Vercel: https://ofertas-automacao-saas.vercel.app (somente leitura, sem chaves) · aviso "MVP PRONTO" ao Maestro |
 
 ## Riscos abertos
@@ -40,4 +40,4 @@
 | #29 visual-base | `session_016M95sfFHnFBgETt8ibemkk` | arquivada (PR #34) |
 | #30 visual-painel | `session_016M95seMaXx2EnMtAdZGDfV` e correção `session_016M95seq4WM5cwdptVGUc4K` | arquivadas (PR #36) |
 | #31 visual-ofertas | `session_016M95seRtz7KM69ZCSCszmM` | arquivada (PR #37) |
-| #32 visual-readme | `session_016M95sdT97jvZTXQk2f9NpQ` | em execução |
+| #32 visual-readme | `session_016M95sdT97jvZTXQk2f9NpQ` | arquivada (PR #40) |

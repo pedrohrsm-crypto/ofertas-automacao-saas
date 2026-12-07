@@ -3,10 +3,11 @@
 > PM · 06-Dez-2026 · base `main` `1a547f3` · ordem do Maestro (decisão do Pedro em 06-Dez-2026).
 > Método: cartão M e skill `gerencia` do framework; brief no modelo `brief-delegacao.md`; porte da sessão pela D-PM9
 > (o nome do modelo vai só na criação da sessão, nunca em arquivo).
-> **Estado (07-Dez, 21:05 UTC):** V0 (#29, PR #34), V1 (#30, PR #36) e V2 (#31, PR #37) integradas na `main` (`b308f26`);
-> V3 (#32) em execução. O alerta de cota semanal (`allowed_warning`) segurou a V3 de 07-Dez 02:30 a 21:01 UTC, até o Maestro
-> esclarecer que é aviso, não bloqueio. Os briefs V1 e V2 em arquivo foram sincronizados com o corpo das issues #30 e #31,
-> que foram a fonte durante a execução.
+> **Estado (07-Dez-2026, fechamento):** redesign concluído. V0 (#29, PR #34, `2321370`), V1 (#30, PR #36, `ff92921`),
+> V2 (#31, PR #37, `b308f26`) e V3 (#32, PR #40, `41c45f2`) integradas por merge commit com CI verde e veredito `aprovar`.
+> Demo na Vercel conferida em 07-Dez 22:30 UTC: 7 rotas com 200, visual novo e selo de somente leitura. A V3 ficou
+> parada de 07-Dez 02:30 a 21:01 UTC por leitura errada do alerta de cota (`allowed_warning` é aviso, não bloqueio).
+> Pendências para frentes futuras: #38 (guarda) e #41 (melhorias visuais).
 
 ## 1. Inventário (medido em `1a547f3`, 06-Dez-2026, `wc -l` e `grep`)
 
