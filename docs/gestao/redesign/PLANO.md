@@ -5,7 +5,8 @@
 > (o nome do modelo vai só na criação da sessão, nunca em arquivo).
 > **Estado (07-Dez-2026, fechamento):** redesign concluído. V0 (#29, PR #34, `2321370`), V1 (#30, PR #36, `ff92921`),
 > V2 (#31, PR #37, `b308f26`) e V3 (#32, PR #40, `41c45f2`) integradas por merge commit com CI verde e veredito `aprovar`.
-> Demo na Vercel conferida em 07-Dez 22:30 UTC: 7 rotas com 200, visual novo e selo de somente leitura. A V3 ficou
+> Demo na Vercel conferida pelo `pm-revisor` em 07-Dez 22:24 UTC, no deploy de `41c45f2` (concluído às 22:23 UTC): 7 rotas
+> com 200, `data-theme` e selo de somente leitura (`curl` em `/`, `/ofertas`, `/ofertas/nova`, `/ofertas/1`, `/canais`, `/agendamentos`, `/historico`). A V3 ficou
 > parada de 07-Dez 02:30 a 21:01 UTC por leitura errada do alerta de cota (`allowed_warning` é aviso, não bloqueio).
 > Pendências para frentes futuras: #38 (guarda) e #41 (melhorias visuais).
 
