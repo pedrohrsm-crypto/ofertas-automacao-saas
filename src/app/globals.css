@@ -39,20 +39,6 @@
   /* Sombra: nenhuma no escuro (separa por superfície e borda) */
   --sombra-cartao: none;
 
-  /* Apelidos antigos que as telas ainda usam; a V2 apaga o último uso e estas linhas no mesmo PR */
-  --cor-destaque: var(--cor-marca);
-  --cor-destaque-texto: var(--cor-marca-texto);
-  --cor-selo-fundo: var(--cor-chip-atencao);
-  --cor-selo-texto: var(--cor-chip-texto);
-  --cor-erro-fundo: var(--cor-superficie);
-  --cor-erro-texto: var(--cor-erro);
-  --cor-sucesso-fundo: var(--cor-superficie);
-  --cor-sucesso-texto: var(--cor-sucesso);
-  --cor-atencao-fundo: var(--cor-superficie);
-  --cor-atencao-texto: var(--cor-atencao);
-  --cor-perigo: var(--cor-erro);
-  --cor-perigo-texto: var(--cor-marca-texto);
-
   /* ---- Tokens sem cor (iguais nos dois temas) ---- */
   /* Fontes: as variáveis `--fonte-*-carregada` vêm de `next/font` (autohospedadas) no <html> */
   --fonte-titulo: var(--fonte-titulo-carregada), system-ui, sans-serif;
@@ -83,7 +69,6 @@
   --raio-cartao: 1.5rem;
   --raio-controle: 0.75rem;
   --raio-pilula: 62.5rem;
-  --raio: var(--raio-controle);
 
   /* Bordas, foco, alvos */
   --borda: 0.0625rem;

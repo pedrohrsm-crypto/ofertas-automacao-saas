@@ -69,13 +69,6 @@ const PARES: ReadonlyArray<readonly [string, string, number, string]> = [
   ['--cor-chip-texto', '--cor-chip-marca', 4.5, 'chip cheio de marca'],
   ['--cor-chip-texto', '--cor-chip-ok', 4.5, 'chip cheio de sucesso'],
   ['--cor-chip-texto', '--cor-chip-atencao', 4.5, 'chip cheio de atenção'],
-  // Aliases antigos que as telas ainda usam (até a V2): mesma exigência de texto
-  ['--cor-destaque-texto', '--cor-destaque', 4.5, 'alias: destaque'],
-  ['--cor-erro-texto', '--cor-erro-fundo', 4.5, 'alias: aviso de erro'],
-  ['--cor-sucesso-texto', '--cor-sucesso-fundo', 4.5, 'alias: aviso de sucesso'],
-  ['--cor-atencao-texto', '--cor-atencao-fundo', 4.5, 'alias: aviso de atenção'],
-  ['--cor-selo-texto', '--cor-selo-fundo', 4.5, 'alias: selo'],
-  ['--cor-perigo-texto', '--cor-perigo', 4.5, 'alias: botão de perigo'],
   // Componentes de interface: ≥ 3:1
   ['--cor-borda-controle', '--cor-superficie', 3, 'borda de campo sobre a superfície'],
   ['--cor-borda-controle', '--cor-fundo', 3, 'borda de campo sobre o fundo'],
