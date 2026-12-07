@@ -81,7 +81,7 @@ function subirApp(): ChildProcess {
 
 /** Percorre o fluxo no desktop (1280 px): prints de cada tela e quadros do GIF. */
 async function fluxoDesktop(browser: Browser): Promise<void> {
-  const contexto = await browser.newContext({ viewport: { width: 1280, height: 760 }, baseURL: URL_BASE, locale: 'pt-BR', colorScheme: 'light', reducedMotion: 'reduce' })
+  const contexto = await browser.newContext({ viewport: { width: 1280, height: 760 }, baseURL: URL_BASE, locale: 'pt-BR', reducedMotion: 'reduce' })
   const page = await contexto.newPage()
 
   await page.goto('/')
@@ -156,20 +156,35 @@ async function fluxoDesktop(browser: Browser): Promise<void> {
 
 /** Telas no celular (390 px de largura, escala 2 para o texto ficar nítido). */
 async function telasCelular(browser: Browser): Promise<void> {
-  const contexto = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, baseURL: URL_BASE, locale: 'pt-BR', colorScheme: 'light' })
+  const contexto = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, baseURL: URL_BASE, locale: 'pt-BR' })
   const page = await contexto.newPage()
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Painel' })).toBeVisible()
-  await print(page, 'painel-390.png')
+  // Viewport apenas: em página inteira o menu inferior fixo apareceria no meio da imagem.
+  await print(page, 'painel-390.png', { paginaInteira: false })
 
   await page.goto('/ofertas')
   await page.getByRole('link', { name: TITULO }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: TITULO })).toBeVisible()
   await print(page, 'oferta-texto-ia-390.png', { paginaInteira: false })
 
-  await page.goto('/historico')
-  await expect(page.getByRole('heading', { level: 1, name: 'Histórico' })).toBeVisible()
-  await print(page, 'historico-390.png', { paginaInteira: false })
+  // O histórico é tabela com rolagem própria no celular (a página não rola); o print mostra os cartões da fila.
+  await page.goto('/agendamentos')
+  await expect(page.getByRole('heading', { level: 1, name: 'Agendamentos' })).toBeVisible()
+  await print(page, 'agendamentos-390.png', { paginaInteira: false })
+  await contexto.close()
+}
+
+/** Tema claro (o padrão é o escuro, A1): troca pelo alternador do cabeçalho, como faz quem usa o app. */
+async function temaClaro(browser: Browser): Promise<void> {
+  const contexto = await browser.newContext({ viewport: { width: 1280, height: 760 }, baseURL: URL_BASE, locale: 'pt-BR', reducedMotion: 'reduce' })
+  const page = await contexto.newPage()
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1, name: 'Painel' })).toBeVisible()
+  const alternador = page.getByRole('button', { name: 'Tema claro' })
+  await alternador.click()
+  await expect(alternador).toHaveAttribute('aria-pressed', 'true')
+  await print(page, 'painel-1280-claro.png')
   await contexto.close()
 }
 
@@ -198,6 +213,7 @@ async function principal(): Promise<void> {
     console.log('Capturas em docs/imagens/:')
     await fluxoDesktop(browser)
     await telasCelular(browser)
+    await temaClaro(browser)
     montarGif()
   } finally {
     await browser?.close()

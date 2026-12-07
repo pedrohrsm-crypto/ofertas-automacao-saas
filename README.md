@@ -22,6 +22,8 @@ Critério de sucesso: quem clona o repositório vê o fluxo funcionando em **men
 - **Agendamento e fila**: agende a oferta em vários canais de uma vez, "o quanto antes" ou em data e hora (horário de Brasília). Um worker (ou o botão "Processar fila agora") envia respeitando o **limite diário do plano** e o **intervalo mínimo entre envios**, com até 3 tentativas no total (2 novas) e espera exponencial.
 - **Histórico**: filtrável e paginado, com o destino mascarado (`@can***emo`).
 - **Painel**: uso do plano no dia, próximos envios e últimos envios.
+- **Planos**: Grátis (20 envios por dia, 60 s entre envios) e Pro (500 envios por dia, 10 s entre envios). O assinante do seed está no Pro, por isso o painel mostra "de 500 envios".
+- **Visual**: tema escuro por padrão, com par claro no alternador do cabeçalho; contraste AA dos pares de cor testado nos dois temas (`tests/contraste-visual.test.ts`). Fontes e ícones, e as licenças deles, em "Licenças de fontes e ícones".
 - **Responsivo**: o e2e confere 360 px e 1280 px sem rolagem horizontal; cores por token (variáveis CSS) com par claro/escuro.
 
 ## Prints
@@ -33,16 +35,16 @@ Critério de sucesso: quem clona o repositório vê o fluxo funcionando em **men
 | ![Agendamentos pendentes](docs/imagens/agendamentos-pendentes-1280.png) | ![Agendamentos enviados](docs/imagens/agendamentos-1280.png) |
 | **Histórico** | **Canais** |
 | ![Histórico de envios](docs/imagens/historico-1280.png) | ![Canais](docs/imagens/canais-1280.png) |
-| **Ofertas** | |
-| ![Lista de ofertas](docs/imagens/ofertas-1280.png) | |
+| **Ofertas** | **Painel no tema claro** |
+| ![Lista de ofertas](docs/imagens/ofertas-1280.png) | ![Painel no tema claro](docs/imagens/painel-1280-claro.png) |
 
 No celular (390 px):
 
-| Painel | Oferta | Histórico |
+| Painel | Oferta | Agendamentos |
 |---|---|---|
-| ![Painel no celular](docs/imagens/painel-390.png) | ![Oferta no celular](docs/imagens/oferta-texto-ia-390.png) | ![Histórico no celular](docs/imagens/historico-390.png) |
+| ![Painel no celular](docs/imagens/painel-390.png) | ![Oferta no celular](docs/imagens/oferta-texto-ia-390.png) | ![Agendamentos no celular](docs/imagens/agendamentos-390.png) |
 
-Os prints e o GIF são gerados do app de verdade por `npm run capturas` (veja abaixo). Na demonstração somente leitura da hospedagem, nada processa a fila: "Próximos envios" pode mostrar horários que já passaram.
+Os prints estão no tema escuro (o padrão), exceto o marcado como claro. No celular, o histórico é uma tabela com rolagem própria (a página não rola), por isso o print de 390 px mostra Agendamentos. Os prints e o GIF são gerados do app de verdade por `npm run capturas` (veja abaixo). Na demonstração somente leitura da hospedagem, nada processa a fila: "Próximos envios" pode mostrar horários que já passaram.
 
 ## Como rodar
 
@@ -85,10 +87,10 @@ rm -f data/*.db && npm run setup && npm run build && npm run capturas
 | `npm run build` | Build de produção |
 | `npm run e2e` | Playwright (Chromium) contra o build, em 360 px e 1280 px |
 
-Medido em 05-Dez-2026 no head `5a1184a` (código; o commit seguinte só traz imagens e este README) (Node 24.21 local; o CI usa Node 22):
+Medido em 07-Dez-2026 no head `b308f26` (a `main` com o visual novo; este PR só muda README, `scripts/capturas.ts` e imagens, e a `main` que veio depois só mexeu em docs de gestão) (Node 24.21 local; o CI usa Node 22):
 
-- **301 testes** em 23 arquivos, todos verdes.
-- **e2e: 23 passaram e 1 foi pulado de propósito** (o fluxo ponta a ponta roda só no projeto de 1280 px, porque a fila é única). Antes do e2e rode `npm run setup`: o seed tem envios pendentes em +1 h e +2 h.
+- **402 testes** em 30 arquivos, todos verdes (`npm test`).
+- **e2e: 54 passaram e 2 foram pulados de propósito** (o fluxo ponta a ponta roda só no projeto de 1280 px, porque a fila é única). Antes do e2e rode `npm run setup`: o seed tem envios pendentes em +1 h e +2 h.
 - Build: 9 rotas, todas dinâmicas.
 
 O CI (`.github/workflows/ci.yml`) roda a cada PR e push na `main`: assunto dos commits terminando em `(#issue)`, varredura de segredos, `npm ci`, lint, typecheck, testes, migrate + seed, build e e2e. Nada entra na `main` sem os checks verdes.
@@ -154,6 +156,11 @@ Neste projeto o WhatsApp é **somente simulado**. Enviar mensagens automáticas 
 - **Limite do painel contando envios "enviando"**: a fila já os conta como usados; o painel ainda não, e pode mostrar uma sobra que a fila não tem durante uma passada.
 - **Instantâneo do texto no agendamento**: hoje o envio usa o texto salvo na hora em que a fila processa, não o da hora de agendar.
 - **Dia do limite no fuso do assinante** (hoje é UTC).
+
+## Licenças de fontes e ícones
+
+- **Fontes**: Inter, Space Grotesk e JetBrains Mono, todas sob a [SIL Open Font License 1.1](https://openfontlicense.org). Baixadas no build e servidas pelo próprio site (nenhum pedido a domínio de fontes em tempo de execução).
+- **Ícones**: [`lucide-react`](https://lucide.dev), licença ISC; alguns ícones derivados do Feather são MIT (veja o `LICENSE` do pacote).
 
 ## Licença
 
