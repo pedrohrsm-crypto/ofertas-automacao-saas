@@ -38,7 +38,8 @@ test('cadastra canal, aparece mascarado na lista, desativa, reativa e exclui', a
   await expect(item).toBeVisible()
   await expect(item).toContainText(`Destino: ${destino.slice(0, 4)}***${destino.slice(-3)}`)
   await expect(item).not.toContainText(destino)
-  await expect(item).toContainText('Telegram · simulado')
+  await expect(item).toContainText('Telegram')
+  await expect(item).toContainText('Simulado')
   await expect(item).toContainText('Ativo')
   await semRolagemHorizontal(page)
 

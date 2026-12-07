@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { TEXTO_MAXIMO } from '../src/dominio/ofertas'
 
 async function semRolagemHorizontal(page: Page) {
   const larguras = await page.evaluate(() => ({
@@ -126,4 +127,58 @@ test('oferta inexistente ou id inválido mostra "não encontrada"', async ({ pag
     const resposta = await page.goto(caminho)
     expect(resposta?.status()).toBe(404)
   }
+})
+
+test('"Nova oferta": desconto ao vivo e prévia do cartão acompanham a digitação', async ({ page }) => {
+  await page.goto('/ofertas/nova')
+  const previa = page.getByRole('complementary', { name: 'Prévia da oferta' })
+  await expect(previa).toContainText('Título da oferta')
+  await expect(page.getByText(/Desconto de \d+%/)).toHaveCount(0)
+
+  await page.getByLabel('Título', { exact: true }).fill('Prévia ao vivo')
+  await page.getByLabel('Loja', { exact: true }).fill('Loja Exemplo')
+  await page.getByLabel('Preço original (R$)').fill('299,90')
+  await page.getByLabel('Preço da oferta (R$)').fill('199,90')
+  await expect(page.getByText('Desconto de 33% sobre o preço original')).toBeVisible()
+  await expect(previa).toContainText('Prévia ao vivo')
+  await expect(previa).toContainText('Loja Exemplo')
+  await expect(previa).toContainText('R$ 199,90')
+  await expect(previa).toContainText('33% de desconto')
+
+  // Preço inválido: nada de desconto inventado
+  await page.getByLabel('Preço da oferta (R$)').fill('abc')
+  await expect(page.getByText(/Desconto de \d+%/)).toHaveCount(0)
+})
+
+test('detalhe da oferta: prévia da mensagem com contador, link destacado e selo "modo simulado"', async ({ page }) => {
+  await page.goto('/ofertas')
+  await page.getByRole('link', { name: 'Fone de ouvido sem fio' }).click()
+  const previa = page.getByRole('complementary', { name: 'Pré-visualização da mensagem' })
+  await expect(previa).toContainText('Modo simulado')
+  await expect(previa).not.toContainText(/openrouter/i)
+  const campo = page.getByLabel('Texto de divulgação', { exact: true })
+  const inicial = await campo.inputValue()
+  await expect(previa).toContainText(`${inicial.length} / ${TEXTO_MAXIMO}`)
+  await expect(previa.locator('.of-link-destaque')).toHaveCount(1)
+  await expect(previa.locator('.of-link-destaque')).toContainText('https://')
+
+  // A prévia acompanha a digitação; no limite, o campo para e a prévia avisa.
+  await campo.fill('Oi')
+  await expect(previa).toContainText(`2 / ${TEXTO_MAXIMO}`)
+  await expect(previa.locator('.of-link-destaque')).toHaveCount(0)
+  await campo.fill('a'.repeat(TEXTO_MAXIMO))
+  await expect(previa).toContainText(`${TEXTO_MAXIMO} / ${TEXTO_MAXIMO}`)
+  await expect(previa).toContainText('Limite de caracteres atingido')
+})
+
+test('as quatro telas de ofertas e canais cabem na largura, sem rolagem horizontal', async ({ page }) => {
+  for (const caminho of ['/ofertas', '/ofertas/nova', '/canais']) {
+    await page.goto(caminho)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await semRolagemHorizontal(page)
+  }
+  await page.goto('/ofertas')
+  await page.getByRole('link', { name: 'Fone de ouvido sem fio' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Agendar envio' })).toBeVisible()
+  await semRolagemHorizontal(page)
 })
