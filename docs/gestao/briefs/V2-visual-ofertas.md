@@ -13,7 +13,7 @@ Levar `/ofertas`, `/ofertas/nova`, `/ofertas/[id]` e `/canais` ao guia visual (f
 
 ## Fronteira
 - **Toca:** `src/app/ofertas/**`, `src/app/canais/**`, o que sobrar de `pn-*` em `src/app/painel.css` usado só pelo detalhe da oferta, e2e destas telas.
-- **Toca também (costura com a V0):** em `src/app/globals.css`, **só** as linhas dos apelidos antigos de token (`--cor-*`, `--espaco-*`, `--raio`), apagadas quando o último uso sair; e **novo** teste de guarda que reprova classe de primitivo (`botao`, `aviso`, `campo`, `selo`) definida em CSS fora de `primitivos.css`.
+- **Toca também (costura com a V0):** em `src/app/globals.css`, **só** as linhas dos apelidos antigos de token (`--cor-*`, `--espaco-*`, `--raio`), apagadas quando o último uso sair; para isso, **troca mecânica** dos nomes antigos pelos novos em `src/app/painel.css` (45 usos na main `ff92921`, contados com `grep -c`), sem mudar nenhuma outra regra das telas da V1 (acréscimo do PM em 07-Dez-2026, antes de a frente começar); e **novo** teste de guarda que reprova classe de primitivo (`botao`, `aviso`, `campo`, `selo`) definida em CSS fora de `primitivos.css`.
 - **Não toca:** o resto de `globals.css`, `primitivos.css` (falta de primitivo vira observação no PR), telas da V1, domínio, serviços, banco, adaptadores.
 - **Prévia:** contador `n / 2000` lê `TEXTO_MAXIMO` de `src/dominio/ofertas.ts`; desconto ao vivo usa `descontoPercentual` do domínio (nada recalculado na tela). Selo "modo simulado" quando o provedor for o simulado; nenhum texto visível nomeia fornecedor de IA.
 - **Canais:** ícone genérico (megafone, balão, envelope), tipo do canal só em texto, selo "real"/"simulado"; nunca logo.
