@@ -1,5 +1,6 @@
 'use client'
 
+import { Check, X } from 'lucide-react'
 import { useActionState, useState } from 'react'
 import { agendarOfertaAction } from '@/app/agendamentos/acoes'
 import { ESTADO_INICIAL_AGENDAR, type EstadoAgendar, type QuandoEnviar } from '@/app/agendamentos/estado'
@@ -16,32 +17,34 @@ function Campos({ ofertaId, canais, estado }: { ofertaId: number; canais: CanalP
   const marcados = new Set(estado.valores.canais)
   return (
     <>
-      <fieldset className="pn-grupo">
+      <fieldset className="of-grupo">
         <legend>Canais</legend>
         {canais.map((canal) => (
-          <label key={canal.id} className="pn-opcao">
+          <label key={canal.id} className="of-opcao">
             <input type="checkbox" name="canal" value={canal.id} defaultChecked={marcados.has(String(canal.id))} />
             <span>
-              {canal.nome} <span className="pn-meta">({canal.descricao})</span>
+              {canal.nome} <span className="of-meta">({canal.descricao})</span>
             </span>
           </label>
         ))}
       </fieldset>
 
-      <fieldset className="pn-grupo">
+      <fieldset className="of-grupo">
         <legend>Quando enviar</legend>
-        <label className="pn-opcao">
+        <label className="of-opcao">
           <input type="radio" name="quando" value="agora" checked={quando === 'agora'} onChange={() => setQuando('agora')} />
           <span>O quanto antes</span>
         </label>
-        <div className="pn-opcao-campo">
-          <label className="pn-opcao">
+        <div className="of-quando-campo">
+          <label className="of-opcao">
             <input type="radio" name="quando" value="data" checked={quando === 'data'} onChange={() => setQuando('data')} />
             <span>Escolher data e hora (horário de Brasília)</span>
           </label>
-          <div className="pn-campo">
-            <label htmlFor={`horario-${ofertaId}`}>Data e hora do envio</label>
-            <input id={`horario-${ofertaId}`} type="datetime-local" name="horario" defaultValue={estado.valores.horario} disabled={quando !== 'data'} />
+          <div className="campo">
+            <label htmlFor={`horario-${ofertaId}`} className="rotulo">
+              Data e hora do envio
+            </label>
+            <input id={`horario-${ofertaId}`} type="datetime-local" name="horario" className="entrada" defaultValue={estado.valores.horario} disabled={quando !== 'data'} />
           </div>
         </div>
       </fieldset>
@@ -53,20 +56,22 @@ function Campos({ ofertaId, canais, estado }: { ofertaId: number; canais: CanalP
 export function FormularioAgendar({ ofertaId, canais }: { ofertaId: number; canais: CanalParaAgendar[] }) {
   const [estado, agendar, agendando] = useActionState(agendarOfertaAction.bind(null, ofertaId), ESTADO_INICIAL_AGENDAR)
   return (
-    <form action={agendar} className="pn-formulario">
+    <form action={agendar} className="of-formulario">
       {estado.erro && (
-        <p role="alert" className="pn-aviso pn-aviso-erro">
-          {estado.erro}
+        <p role="alert" className="aviso aviso-erro">
+          <X strokeWidth={1.75} aria-hidden="true" />
+          <span>{estado.erro}</span>
         </p>
       )}
       {estado.mensagem && (
-        <p role="status" className="pn-aviso pn-aviso-sucesso">
-          {estado.mensagem}
+        <p role="status" className="aviso aviso-sucesso">
+          <Check strokeWidth={1.75} aria-hidden="true" />
+          <span>{estado.mensagem}</span>
         </p>
       )}
       {/* `key` recria os campos depois de agendar, para o formulário voltar ao início. */}
       <Campos key={estado.versao} ofertaId={ofertaId} canais={canais} estado={estado} />
-      <button type="submit" className="pn-botao" disabled={agendando}>
+      <button type="submit" className="botao" disabled={agendando}>
         {agendando ? 'Agendando…' : 'Agendar envio'}
       </button>
     </form>

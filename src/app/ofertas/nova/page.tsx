@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { CabecalhoPagina } from '@/componentes/cabecalho-pagina'
@@ -16,8 +17,10 @@ export default function Pagina() {
         acao={criarOfertaAction}
         estadoInicial={{ erros: {}, mensagem: null, sucesso: false, valores: VALORES_VAZIOS }}
         rotuloBotao="Cadastrar oferta"
+        comPrevia
       />
-      <p>
+      <p className="of-voltar">
+        <ArrowLeft strokeWidth={1.75} aria-hidden="true" />
         <Link href="/ofertas">Voltar para a lista</Link>
       </p>
     </>

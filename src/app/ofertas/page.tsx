@@ -4,9 +4,9 @@ import { connection } from 'next/server'
 import { CabecalhoPagina } from '@/componentes/cabecalho-pagina'
 import { EstadoVazio } from '@/componentes/estado-vazio'
 import { obterBanco } from '@/db/cliente'
-import { descontoPercentual, formatarPrecoBRL } from '@/dominio/ofertas'
 import { obterAssinanteAtual } from '@/lib/assinante-atual'
 import { listarOfertas } from '@/servicos/ofertas'
+import { CartaoOferta } from './cartao-oferta'
 import './ofertas.css'
 
 export const metadata: Metadata = { title: 'Ofertas' }
@@ -20,7 +20,7 @@ export default async function Pagina() {
     <>
       <CabecalhoPagina titulo="Ofertas" subtitulo="Cadastre as ofertas e gere o texto de divulgação." />
       <div className="of-barra">
-        <Link href="/ofertas/nova" className="of-botao">
+        <Link href="/ofertas/nova" className="botao">
           Nova oferta
         </Link>
       </div>
@@ -29,29 +29,18 @@ export default async function Pagina() {
         <EstadoVazio titulo="Nenhuma oferta cadastrada">Use “Nova oferta” para cadastrar a primeira e gerar o texto de divulgação.</EstadoVazio>
       ) : (
         <ul className="of-lista" aria-label="Ofertas cadastradas">
-          {lista.map((oferta) => {
-            const desconto = descontoPercentual(oferta.precoOriginalCentavos, oferta.precoOfertaCentavos)
-            return (
-              <li key={oferta.id} className="of-item">
-                <h2>
-                  <Link href={`/ofertas/${oferta.id}`}>{oferta.titulo}</Link>
-                </h2>
-                <p className="of-meta">{oferta.loja}</p>
-                <p>
-                  {oferta.precoOriginalCentavos !== oferta.precoOfertaCentavos && (
-                    <>
-                      <span className="of-preco-antigo">{formatarPrecoBRL(oferta.precoOriginalCentavos)}</span>{' '}
-                    </>
-                  )}
-                  <strong>{formatarPrecoBRL(oferta.precoOfertaCentavos)}</strong>
-                  {desconto > 0 && <> · {desconto}% de desconto</>}
-                </p>
-                <p>
-                  <span className="of-selo">{oferta.textoGerado ? 'Texto pronto' : 'Sem texto'}</span>
-                </p>
-              </li>
-            )
-          })}
+          {lista.map((oferta) => (
+            <li key={oferta.id}>
+              <CartaoOferta
+                titulo={oferta.titulo}
+                loja={oferta.loja}
+                precoOriginalCentavos={oferta.precoOriginalCentavos}
+                precoOfertaCentavos={oferta.precoOfertaCentavos}
+                href={`/ofertas/${oferta.id}`}
+                textoPronto={Boolean(oferta.textoGerado)}
+              />
+            </li>
+          ))}
         </ul>
       )}
     </>

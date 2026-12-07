@@ -1,40 +1,94 @@
-/* Estilos da tela de ofertas. Cores por token (globals.css, par claro/escuro, inclusive os de estado); tamanhos em rem. */
-.of-secao {
-  margin: 0 0 var(--espaco-8);
-}
+/*
+ * Estilos das telas de ofertas (`/ofertas`, `/ofertas/nova`, `/ofertas/[id]`): só o que é da tela. Botão, campo, aviso,
+ * chip, cartão e estado vazio vêm de `primitivos.css` (guarda em `tests/guarda-primitivos.test.ts`).
+ * Cores por token (`globals.css`, par claro/escuro); tamanhos em rem.
+ */
 
-.of-secao h2 {
-  margin: 0 0 var(--espaco-3);
-  font-size: 1.25rem;
-}
-
+/* ---- Páginas ---- */
 .of-barra {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--espaco-3);
   margin: 0 0 var(--espaco-6);
 }
 
+.of-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: var(--espaco-4) 0 var(--espaco-6);
+}
+
+.of-voltar svg,
+.of-meta svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.of-secao {
+  margin: 0 0 var(--espaco-8);
+}
+
+.of-secao > h2 {
+  margin: 0 0 var(--espaco-3);
+  font-size: var(--texto-h3);
+  line-height: 1.3;
+}
+
+/* Formulário | prévia: 2 colunas no desktop, 1 coluna em 360 px (a prévia vem depois do formulário). */
+.of-duas-colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-6);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .of-duas-colunas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .of-lateral {
+    position: sticky;
+    top: var(--espaco-6);
+  }
+}
+
+/* ---- Lista e cartão da oferta ---- */
 .of-lista {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--espaco-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-4);
+}
+
+@media (min-width: 40rem) {
+  .of-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.of-lista > li {
+  display: flex;
 }
 
 .of-item {
-  padding: var(--espaco-4);
-  border: var(--borda) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
   display: grid;
+  align-content: start;
   gap: var(--espaco-2);
+  width: 100%;
+  margin: 0;
 }
 
-.of-item h2 {
+.of-item h2,
+.of-item .of-titulo-item {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: var(--texto-h3);
+  line-height: 1.3;
 }
 
 .of-item p {
@@ -43,115 +97,64 @@
 
 .of-meta {
   color: var(--cor-texto-suave);
-  font-size: 0.9375rem;
+  font-size: var(--texto-pequeno);
+  line-height: 1.45;
+}
+
+.of-preco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-1) var(--espaco-3);
+}
+
+.of-preco-novo {
+  font-size: var(--texto-h3);
+  line-height: 1.3;
 }
 
 .of-preco-antigo {
   text-decoration: line-through;
   color: var(--cor-texto-suave);
+  font-size: var(--texto-pequeno);
 }
 
-.of-selo {
-  display: inline-block;
-  padding: 0 var(--espaco-2);
-  border-radius: 62.4375rem;
-  border: var(--borda) solid var(--cor-borda);
-  font-size: 0.8125rem;
+.of-desconto {
+  color: var(--cor-sucesso);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
 }
 
+.of-rodape-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-1);
+}
+
+/* Enquanto nada foi digitado, o cartão de prévia mostra o lugar de cada dado em cor de apoio. */
+.of-vazio {
+  color: var(--cor-texto-suave);
+}
+
+/* ---- Formulários ---- */
 .of-formulario {
   display: grid;
-  gap: var(--espaco-4);
+  gap: var(--espaco-2);
   max-width: 40rem;
 }
 
-.of-campo {
-  display: grid;
-  gap: var(--espaco-1);
+.of-formulario > .campo {
+  margin: 0 0 var(--espaco-2);
 }
 
-.of-campo label {
-  font-weight: 600;
+.of-formulario > .aviso {
+  margin: 0 0 var(--espaco-2);
 }
 
-.of-campo input,
-.of-campo textarea,
-.of-campo select {
-  width: 100%;
-  padding: var(--espaco-2) var(--espaco-3);
-  border: var(--borda) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
-  color: var(--cor-texto);
-  font: inherit;
-  min-height: 2.75rem;
-}
-
-.of-campo [aria-invalid='true'] {
-  border-color: var(--cor-erro-texto);
-}
-
-.of-ajuda {
-  color: var(--cor-texto-suave);
-  font-size: 0.875rem;
-}
-
-.of-erro {
-  color: var(--cor-erro-texto);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.of-aviso {
-  margin: 0;
-  padding: var(--espaco-3);
-  border-radius: var(--raio);
-}
-
-.of-aviso-erro {
-  background: var(--cor-erro-fundo);
-  color: var(--cor-erro-texto);
-}
-
-.of-aviso-sucesso {
-  background: var(--cor-sucesso-fundo);
-  color: var(--cor-sucesso-texto);
-}
-
-.of-aviso-atencao {
-  background: var(--cor-atencao-fundo);
-  color: var(--cor-atencao-texto);
-}
-
-.of-botao {
-  display: inline-block;
-  padding: var(--espaco-2) var(--espaco-4);
-  min-height: 2.75rem;
-  border: var(--borda) solid var(--cor-destaque);
-  border-radius: var(--raio);
-  background: var(--cor-destaque);
-  color: var(--cor-destaque-texto);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
+.of-formulario > .botao {
   justify-self: start;
-}
-
-.of-botao:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.of-botao-secundario {
-  background: transparent;
-  color: var(--cor-destaque);
-}
-
-.of-botao-perigo {
-  background: var(--cor-perigo);
-  border-color: var(--cor-perigo);
-  color: var(--cor-perigo-texto);
 }
 
 .of-linha-gerar {
@@ -162,9 +165,10 @@
   margin: 0 0 var(--espaco-4);
 }
 
-.of-linha-gerar .of-campo {
+.of-linha-gerar > .campo {
   flex: 1 1 12rem;
   max-width: 20rem;
+  margin: 0;
 }
 
 .of-editor {
@@ -172,19 +176,126 @@
   gap: var(--espaco-3);
 }
 
-.of-excluir summary {
-  cursor: pointer;
-  color: var(--cor-perigo);
-  font-weight: 600;
-  min-height: 2.75rem;
-  display: flex;
-  align-items: center;
+.of-editor .aviso {
+  margin: 0;
 }
 
-.of-resumo {
+/* Agendar envio: canais e momento do envio */
+.of-grupo {
+  margin: 0 0 var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: var(--borda) solid var(--cor-borda);
+  border-radius: var(--raio-controle);
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.of-grupo legend {
+  padding: 0 var(--espaco-1);
+  font-weight: 600;
+}
+
+.of-opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: var(--alvo);
+}
+
+.of-opcao input {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  accent-color: var(--cor-marca);
+}
+
+.of-quando-campo {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.of-quando-campo > .campo {
+  margin: 0 0 0 calc(1.5rem + var(--espaco-3));
+  max-width: 20rem;
+}
+
+/* ---- Prévia da mensagem (cartão que imita uma mensagem genérica, sem logo de mensageiro) ---- */
+.of-previa {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.of-previa-topo {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espaco-2) var(--espaco-4);
-  margin: 0 0 var(--espaco-6);
-  color: var(--cor-texto-suave);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.of-previa-topo h3 {
+  margin: 0;
+}
+
+.of-mensagem {
+  max-width: 100%;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: var(--borda) solid var(--cor-borda);
+  border-radius: var(--raio-cartao) var(--raio-cartao) var(--raio-cartao) var(--espaco-1);
+  background: var(--cor-fundo);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.of-mensagem > p {
+  margin: 0;
+}
+
+.of-link-destaque {
+  color: var(--cor-marca);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.of-previa-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.of-previa-rodape p {
+  margin: 0;
+}
+
+.of-contador-cheio {
+  color: var(--cor-atencao);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+}
+
+/* Ícone ✕ do erro de campo (o primitivo `campo-erro` ainda não dimensiona o ícone: observação no PR). */
+.of-erro-icone {
+  width: 1rem;
+  height: 1rem;
+  margin-right: var(--espaco-1);
+  vertical-align: -0.1875rem;
+}
+
+/* Texto salvo que vai ser enviado (seção "Agendar envio") */
+.of-texto-salvo {
+  margin: 0 0 var(--espaco-3);
+}
+
+/* ---- Excluir (dois passos) ---- */
+.of-excluir summary {
+  cursor: pointer;
+  color: var(--cor-erro);
+  font-weight: 600;
+  min-height: var(--alvo);
+  display: flex;
+  align-items: center;
 }

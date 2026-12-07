@@ -1,3 +1,4 @@
+import { ArrowLeft, TriangleAlert } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -30,25 +31,34 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
   const oferta = obterOferta(banco, obterAssinanteAtual(banco).id, id)
   if (!oferta) notFound()
 
-  const { aviso } = obterProvedorIA()
+  const { provedor, aviso } = obterProvedorIA()
   const desconto = descontoPercentual(oferta.precoOriginalCentavos, oferta.precoOfertaCentavos)
   const provedorSalvo = oferta.textoProvedor === 'simulado' || oferta.textoProvedor === 'openrouter' ? oferta.textoProvedor : null
 
   return (
     <>
       <CabecalhoPagina titulo={oferta.titulo} subtitulo={`${oferta.loja} · ${formatarPrecoBRL(oferta.precoOfertaCentavos)}${desconto > 0 ? ` · ${desconto}% de desconto` : ''}`} />
-      <p>
+      <p className="of-voltar">
+        <ArrowLeft strokeWidth={1.75} aria-hidden="true" />
         <Link href="/ofertas">Voltar para a lista</Link>
       </p>
 
       <section className="of-secao" aria-labelledby="titulo-texto">
         <h2 id="titulo-texto">Texto com IA</h2>
         {textoPossivelmenteDesatualizado(oferta) && (
-          <p role="status" className="of-aviso of-aviso-atencao">
-            O preço ou o cupom atual da oferta não aparece no texto salvo. Se os dados mudaram, gere o texto de novo ou ajuste.
+          <p role="status" className="aviso aviso-atencao">
+            <TriangleAlert strokeWidth={1.75} aria-hidden="true" />
+            <span>O preço ou o cupom atual da oferta não aparece no texto salvo. Se os dados mudaram, gere o texto de novo ou ajuste.</span>
           </p>
         )}
-        <EditorTexto ofertaId={oferta.id} textoInicial={oferta.textoGerado} provedorInicial={provedorSalvo} aviso={aviso} />
+        <EditorTexto
+          ofertaId={oferta.id}
+          textoInicial={oferta.textoGerado}
+          provedorInicial={provedorSalvo}
+          provedorAtual={provedor.nome}
+          provedorIndisponivel={aviso !== null}
+          linkAfiliado={oferta.linkAfiliado}
+        />
       </section>
 
       <section className="of-secao" aria-labelledby="titulo-dados">
