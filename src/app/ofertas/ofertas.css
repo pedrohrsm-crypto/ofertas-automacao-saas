@@ -20,8 +20,7 @@
   margin: var(--espaco-4) 0 var(--espaco-6);
 }
 
-.of-voltar svg,
-.of-meta svg {
+.of-voltar svg {
   flex: none;
   width: 1.25rem;
   height: 1.25rem;

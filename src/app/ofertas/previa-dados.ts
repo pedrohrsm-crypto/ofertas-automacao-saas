@@ -1,4 +1,4 @@
-import { converterPrecoParaCentavos, descontoPercentual, TEXTO_MAXIMO } from '@/dominio/ofertas'
+import { converterPrecoParaCentavos, descontoPercentual, garantirLinkAfiliado, TEXTO_MAXIMO, textoComLink } from '@/dominio/ofertas'
 
 /**
  * Apresentação da prévia da oferta. Nenhuma regra de negócio mora aqui: o limite do texto vem de `TEXTO_MAXIMO`,
@@ -36,6 +36,26 @@ export function partesDaMensagem(texto: string, linkAfiliado: string): ParteDaMe
     if (trecho !== '') partes.push({ texto: trecho, destaque: false })
   })
   return partes
+}
+
+export interface MensagemFinal {
+  /** O texto como o servidor vai gravar e enviar (link de afiliado da oferta garantido); vazio enquanto não há texto. */
+  texto: string
+  partes: ParteDaMensagem[]
+  contador: ContadorTexto
+  /** Mensagem do domínio quando o texto final passa do limite; `null` quando cabe. */
+  avisoLimite: string | null
+}
+
+/**
+ * A prévia mostra o que sai de verdade: o texto digitado depois de `garantirLinkAfiliado`/`textoComLink` (domínio), não o
+ * que está no campo. Nenhuma detecção de link ou de limite é refeita aqui.
+ */
+export function mensagemFinal(textoDigitado: string, linkAfiliado: string): MensagemFinal {
+  if (textoDigitado.trim() === '') return { texto: '', partes: [], contador: contadorDoTexto(''), avisoLimite: null }
+  const resultado = textoComLink(textoDigitado, linkAfiliado)
+  const texto = resultado.ok ? resultado.texto : garantirLinkAfiliado(textoDigitado, linkAfiliado)
+  return { texto, partes: partesDaMensagem(texto, linkAfiliado), contador: contadorDoTexto(texto), avisoLimite: resultado.ok ? null : resultado.mensagem }
 }
 
 export interface ResumoPreco {

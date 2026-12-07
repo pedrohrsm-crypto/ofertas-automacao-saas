@@ -1,5 +1,5 @@
 import { Info } from 'lucide-react'
-import { contadorDoTexto, partesDaMensagem } from './previa-dados'
+import { mensagemFinal } from './previa-dados'
 
 interface Props {
   texto: string
@@ -10,12 +10,12 @@ interface Props {
 }
 
 /**
- * Cartão que imita uma mensagem genérica (sem logo nem marca de mensageiro): o texto como vai sair, o link de afiliado
- * destacado, o contador "n / máximo" em fonte mono e o selo "modo simulado". É só apresentação: o limite e o texto final
- * (com o link mantido) são do domínio e do servidor.
+ * Cartão que imita uma mensagem genérica (sem logo nem marca de mensageiro): o texto como vai sair (com o link da oferta), o link de afiliado
+ * destacado, o contador "n / máximo" em fonte mono e o selo "modo simulado". É só apresentação: o texto final e o limite
+ * vêm do domínio (`mensagemFinal` chama `textoComLink`).
  */
 export function PreviaMensagem({ texto, linkAfiliado, simulado }: Props) {
-  const contador = contadorDoTexto(texto)
+  const { partes, contador, avisoLimite } = mensagemFinal(texto, linkAfiliado)
   return (
     <aside className="cartao of-previa of-lateral" aria-label="Pré-visualização da mensagem">
       <div className="of-previa-topo">
@@ -28,11 +28,11 @@ export function PreviaMensagem({ texto, linkAfiliado, simulado }: Props) {
         )}
       </div>
       <div className="of-mensagem">
-        {texto === '' ? (
+        {partes.length === 0 ? (
           <p className="texto-apoio">O texto aparece aqui enquanto você escreve ou depois de gerar.</p>
         ) : (
           <p>
-            {partesDaMensagem(texto, linkAfiliado).map((parte, indice) =>
+            {partes.map((parte, indice) =>
               parte.destaque ? (
                 <span key={indice} className="of-link-destaque">
                   {parte.texto}
@@ -48,7 +48,9 @@ export function PreviaMensagem({ texto, linkAfiliado, simulado }: Props) {
         <p className="valor-vivo">
           {contador.rotulo}
         </p>
-        {contador.cheio && <span className="of-contador-cheio">Limite de caracteres atingido</span>}
+        <span role="status" className="of-contador-cheio">
+          {avisoLimite ?? (contador.cheio ? 'Limite de caracteres atingido' : '')}
+        </span>
       </div>
     </aside>
   )

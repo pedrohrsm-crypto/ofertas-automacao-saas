@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contadorDoTexto, partesDaMensagem, resumoDePreco } from '@/app/ofertas/previa-dados'
+import { contadorDoTexto, mensagemFinal, partesDaMensagem, resumoDePreco } from '@/app/ofertas/previa-dados'
 import { TEXTO_MAXIMO } from '@/dominio/ofertas'
 
 describe('contadorDoTexto: "n / máximo" lido do domínio', () => {
@@ -74,5 +74,37 @@ describe('resumoDePreco: desconto ao vivo pelo domínio', () => {
     expect(resumoDePreco('299,90', '')).toBeNull()
     expect(resumoDePreco('abc', '199,90')).toBeNull()
     expect(resumoDePreco('299,90', '1,999')).toBeNull()
+  })
+})
+
+describe('mensagemFinal: a prévia mostra o texto que o domínio vai gravar', () => {
+  const link = 'https://loja.example.com/p/1?afiliado=demo'
+
+  it('sem texto não há mensagem nem aviso', () => {
+    expect(mensagemFinal('   ', link)).toMatchObject({ texto: '', partes: [], avisoLimite: null, contador: { usados: 0 } })
+  })
+
+  it('anexa o link da oferta quando o texto não o tem, e o contador conta o texto final', () => {
+    const r = mensagemFinal('Oferta boa', link)
+    expect(r.texto).toBe(`Oferta boa\n\n${link}`)
+    expect(r.partes.at(-1)).toEqual({ texto: link, destaque: true })
+    expect(r.contador.usados).toBe(r.texto.length)
+  })
+
+  it('troca um link estranho pelo da oferta (o que o servidor faz ao salvar)', () => {
+    const r = mensagemFinal('Veja https://outro.example.com/x agora', link)
+    expect(r.texto).not.toContain('outro.example.com')
+    expect(r.texto).toContain(link)
+  })
+
+  it('avisa com a mensagem do domínio quando, com o link, o texto passa do limite', () => {
+    const r = mensagemFinal('a'.repeat(TEXTO_MAXIMO - 5), link)
+    expect(r.avisoLimite).toBe(`Com o link de afiliado da oferta, o texto passa de ${TEXTO_MAXIMO} caracteres. Encurte o texto.`)
+    expect(r.contador.cheio).toBe(true)
+  })
+
+  it('texto que já tem o link e cabe não muda e não avisa', () => {
+    const r = mensagemFinal(`Oi ${link}`, link)
+    expect(r).toMatchObject({ texto: `Oi ${link}`, avisoLimite: null })
   })
 })

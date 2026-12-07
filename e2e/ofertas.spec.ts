@@ -157,18 +157,17 @@ test('detalhe da oferta: prévia da mensagem com contador, link destacado e selo
   await expect(previa).toContainText('Modo simulado')
   await expect(previa).not.toContainText(/openrouter/i)
   const campo = page.getByLabel('Texto de divulgação', { exact: true })
-  const inicial = await campo.inputValue()
-  await expect(previa).toContainText(`${inicial.length} / ${TEXTO_MAXIMO}`)
+  await expect(previa).toContainText(new RegExp(`\\d+ / ${TEXTO_MAXIMO}`))
   await expect(previa.locator('.of-link-destaque')).toHaveCount(1)
   await expect(previa.locator('.of-link-destaque')).toContainText('https://')
 
-  // A prévia acompanha a digitação; no limite, o campo para e a prévia avisa.
+  // A prévia acompanha a digitação e mostra o texto final: sem link no campo, o link da oferta é anexado.
   await campo.fill('Oi')
-  await expect(previa).toContainText(`2 / ${TEXTO_MAXIMO}`)
-  await expect(previa.locator('.of-link-destaque')).toHaveCount(0)
+  await expect(previa).toContainText('Oi')
+  await expect(previa.locator('.of-link-destaque')).toHaveCount(1)
+  // Com o link, o texto passa do limite: a prévia mostra a mensagem do domínio (o que o servidor diria ao salvar).
   await campo.fill('a'.repeat(TEXTO_MAXIMO))
-  await expect(previa).toContainText(`${TEXTO_MAXIMO} / ${TEXTO_MAXIMO}`)
-  await expect(previa).toContainText('Limite de caracteres atingido')
+  await expect(previa).toContainText(`passa de ${TEXTO_MAXIMO} caracteres`)
 })
 
 test('as quatro telas de ofertas e canais cabem na largura, sem rolagem horizontal', async ({ page }) => {

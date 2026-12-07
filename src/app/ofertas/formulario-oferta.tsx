@@ -76,7 +76,8 @@ export function FormularioOferta({ acao, estadoInicial, rotuloBotao, comPrevia =
       {CAMPOS.map((campo) => {
         const erro = estado.erros[campo.nome]
         const idCampo = `campo-${campo.nome}`
-        const descritoPor = [campo.ajuda ? `${idCampo}-ajuda` : null, erro ? `${idCampo}-erro` : null].filter(Boolean).join(' ') || undefined
+        const descritoPor =
+          [campo.ajuda ? `${idCampo}-ajuda` : null, campo.nome === 'precoOferta' ? `${idCampo}-desconto` : null, erro ? `${idCampo}-erro` : null].filter(Boolean).join(' ') || undefined
         const comuns = {
           id: idCampo,
           name: campo.nome,
@@ -107,9 +108,9 @@ export function FormularioOferta({ acao, estadoInicial, rotuloBotao, comPrevia =
                 {erro}
               </span>
             )}
-            {campo.nome === 'precoOferta' && resumo && (
-              <span className="valor-vivo">
-                {resumo.desconto > 0 ? `Desconto de ${resumo.desconto}% sobre o preço original` : 'Sem desconto sobre o preço original'}
+            {campo.nome === 'precoOferta' && (
+              <span id={`${idCampo}-desconto`} className="valor-vivo" aria-live="polite">
+                {resumo && (resumo.desconto > 0 ? `Desconto de ${resumo.desconto}% sobre o preço original` : 'Sem desconto sobre o preço original')}
               </span>
             )}
           </div>
