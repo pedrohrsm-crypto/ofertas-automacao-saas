@@ -1,5 +1,6 @@
 'use client'
 
+import { X } from 'lucide-react'
 import { useActionState } from 'react'
 import { definirCanalAtivoAction, excluirCanalAction } from './acoes'
 import type { EstadoAcaoCanal } from './estado'
@@ -8,8 +9,9 @@ const SEM_ERRO: EstadoAcaoCanal = { erro: null }
 
 function Erro({ erro }: EstadoAcaoCanal) {
   return erro ? (
-    <p role="alert" className="ca-aviso ca-aviso-erro">
-      {erro}
+    <p role="alert" className="aviso aviso-erro">
+      <X strokeWidth={1.75} aria-hidden="true" />
+      <span>{erro}</span>
     </p>
   ) : null
 }
@@ -22,7 +24,7 @@ export function AcoesCanal({ canalId, nome, ativo }: { canalId: number; nome: st
   return (
     <div className="ca-acoes">
       <form action={alternar}>
-        <button type="submit" className="ca-botao ca-botao-secundario" disabled={alternando} aria-label={`${ativo ? 'Desativar' : 'Ativar'} ${nome}`}>
+        <button type="submit" className="botao botao-secundario" disabled={alternando} aria-label={`${ativo ? 'Desativar' : 'Ativar'} ${nome}`}>
           {ativo ? 'Desativar' : 'Ativar'}
         </button>
       </form>
@@ -32,7 +34,7 @@ export function AcoesCanal({ canalId, nome, ativo }: { canalId: number; nome: st
         <form action={excluir} className="ca-formulario">
           <p>Esta ação não pode ser desfeita. Canais com agendamentos ou histórico de envio não podem ser excluídos: desative.</p>
           <Erro erro={estadoExcluir.erro} />
-          <button type="submit" className="ca-botao ca-botao-perigo" disabled={excluindo} aria-label={`Confirmar exclusão de ${nome}`}>
+          <button type="submit" className="botao botao-perigo" disabled={excluindo} aria-label={`Confirmar exclusão de ${nome}`}>
             {excluindo ? 'Excluindo…' : 'Confirmar exclusão'}
           </button>
         </form>

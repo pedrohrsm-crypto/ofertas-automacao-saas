@@ -1,11 +1,15 @@
-/* Estilos da tela de canais. Cores por token (globals.css, par claro/escuro); tamanhos em rem. */
+/*
+ * Estilos da tela de canais: só o que é da tela. Botão, campo, aviso, chip e cartão vêm de `primitivos.css`
+ * (guarda em `tests/guarda-primitivos.test.ts`). Cores por token (`globals.css`, par claro/escuro); tamanhos em rem.
+ */
 .ca-secao {
   margin: 0 0 var(--espaco-8);
 }
 
-.ca-secao h2 {
+.ca-secao > h2 {
   margin: 0 0 var(--espaco-3);
-  font-size: 1.25rem;
+  font-size: var(--texto-h3);
+  line-height: 1.3;
 }
 
 .ca-notas {
@@ -16,53 +20,89 @@
   gap: var(--espaco-1);
 }
 
+.ca-secao > .aviso {
+  margin: 0;
+}
+
 .ca-lista {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--espaco-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-4);
+}
+
+@media (min-width: 40rem) {
+  .ca-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ca-lista > li {
+  display: flex;
 }
 
 .ca-item {
-  padding: var(--espaco-4);
-  border: var(--borda) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
   display: grid;
-  gap: var(--espaco-2);
+  align-content: start;
+  gap: var(--espaco-3);
+  width: 100%;
+  margin: 0;
 }
 
-.ca-item h3 {
-  margin: 0;
-  font-size: 1.0625rem;
+.ca-cabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
 }
 
-.ca-item p {
+.ca-cabeca h3 {
   margin: 0;
+  font-size: var(--texto-h3);
+  line-height: 1.3;
+}
+
+/* Ícone genérico do tipo de canal, na superfície de fundo (decorativo). */
+.ca-icone {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--alvo);
+  height: var(--alvo);
+  border: var(--borda) solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo);
+  color: var(--cor-marca);
+}
+
+.ca-icone svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .ca-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.ca-tipo {
   color: var(--cor-texto-suave);
-  font-size: 0.9375rem;
+  font-size: var(--texto-pequeno);
+  line-height: 1.45;
+}
+
+.ca-destino-linha {
+  margin: 0;
 }
 
 .ca-destino {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-.ca-selo {
-  display: inline-block;
-  padding: 0 var(--espaco-2);
-  border-radius: 62.4375rem;
-  border: var(--borda) solid var(--cor-borda);
-  font-size: 0.8125rem;
-}
-
-.ca-selo-ativo {
-  background: var(--cor-sucesso-fundo);
-  color: var(--cor-sucesso-texto);
-  border-color: transparent;
+  font-family: var(--fonte-mono);
+  font-weight: 500;
 }
 
 .ca-acoes {
@@ -72,104 +112,38 @@
   gap: var(--espaco-2) var(--espaco-4);
 }
 
+.ca-acoes > .aviso {
+  margin: 0;
+}
+
 .ca-formulario {
   display: grid;
-  gap: var(--espaco-4);
+  gap: var(--espaco-2);
   max-width: 40rem;
 }
 
-.ca-campo {
-  display: grid;
-  gap: var(--espaco-1);
+.ca-formulario > .campo,
+.ca-formulario > .aviso {
+  margin: 0 0 var(--espaco-2);
 }
 
-.ca-campo label {
-  font-weight: 600;
-}
-
-.ca-campo input,
-.ca-campo select {
-  width: 100%;
-  padding: var(--espaco-2) var(--espaco-3);
-  border: var(--borda) solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: var(--cor-superficie);
-  color: var(--cor-texto);
-  font: inherit;
-  min-height: 2.75rem;
-}
-
-.ca-campo [aria-invalid='true'] {
-  border-color: var(--cor-erro-texto);
-}
-
-.ca-ajuda {
-  color: var(--cor-texto-suave);
-  font-size: 0.875rem;
-}
-
-.ca-erro {
-  color: var(--cor-erro-texto);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.ca-aviso {
-  margin: 0;
-  padding: var(--espaco-3);
-  border-radius: var(--raio);
-}
-
-.ca-aviso-erro {
-  background: var(--cor-erro-fundo);
-  color: var(--cor-erro-texto);
-}
-
-.ca-aviso-sucesso {
-  background: var(--cor-sucesso-fundo);
-  color: var(--cor-sucesso-texto);
-}
-
-.ca-aviso-atencao {
-  background: var(--cor-atencao-fundo);
-  color: var(--cor-atencao-texto);
-}
-
-.ca-botao {
-  display: inline-block;
-  padding: var(--espaco-2) var(--espaco-4);
-  min-height: 2.75rem;
-  border: var(--borda) solid var(--cor-destaque);
-  border-radius: var(--raio);
-  background: var(--cor-destaque);
-  color: var(--cor-destaque-texto);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+.ca-formulario > .botao {
   justify-self: start;
-}
-
-.ca-botao:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.ca-botao-secundario {
-  background: transparent;
-  color: var(--cor-destaque);
-}
-
-.ca-botao-perigo {
-  background: var(--cor-perigo);
-  border-color: var(--cor-perigo);
-  color: var(--cor-perigo-texto);
 }
 
 .ca-excluir summary {
   cursor: pointer;
-  color: var(--cor-perigo);
+  color: var(--cor-erro);
   font-weight: 600;
-  min-height: 2.75rem;
+  min-height: var(--alvo);
   display: flex;
   align-items: center;
+}
+
+/* Ícone ✕ do erro de campo (o primitivo `campo-erro` ainda não dimensiona o ícone: observação no PR). */
+.ca-erro-icone {
+  width: 1rem;
+  height: 1rem;
+  margin-right: var(--espaco-1);
+  vertical-align: -0.1875rem;
 }
