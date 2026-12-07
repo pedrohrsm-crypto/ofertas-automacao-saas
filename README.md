@@ -87,7 +87,7 @@ rm -f data/*.db && npm run setup && npm run build && npm run capturas
 | `npm run build` | Build de produção |
 | `npm run e2e` | Playwright (Chromium) contra o build, em 360 px e 1280 px |
 
-Medido em 07-Dez-2026 no head `b308f26` (a `main` com o visual novo; este PR só muda README, `scripts/capturas.ts` e imagens) (Node 24.21 local; o CI usa Node 22):
+Medido em 07-Dez-2026 no head `b308f26` (a `main` com o visual novo; este PR só muda README, `scripts/capturas.ts` e imagens, e a `main` que veio depois só mexeu em docs de gestão) (Node 24.21 local; o CI usa Node 22):
 
 - **402 testes** em 30 arquivos, todos verdes (`npm test`).
 - **e2e: 54 passaram e 2 foram pulados de propósito** (o fluxo ponta a ponta roda só no projeto de 1280 px, porque a fila é única). Antes do e2e rode `npm run setup`: o seed tem envios pendentes em +1 h e +2 h.
@@ -160,7 +160,7 @@ Neste projeto o WhatsApp é **somente simulado**. Enviar mensagens automáticas 
 ## Licenças de fontes e ícones
 
 - **Fontes**: Inter, Space Grotesk e JetBrains Mono, todas sob a [SIL Open Font License 1.1](https://openfontlicense.org). Baixadas no build e servidas pelo próprio site (nenhum pedido a domínio de fontes em tempo de execução).
-- **Ícones**: [`lucide-react`](https://lucide.dev), licença ISC.
+- **Ícones**: [`lucide-react`](https://lucide.dev), licença ISC; alguns ícones derivados do Feather são MIT (veja o `LICENSE` do pacote).
 
 ## Licença
 

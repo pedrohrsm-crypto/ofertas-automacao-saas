@@ -81,7 +81,7 @@ function subirApp(): ChildProcess {
 
 /** Percorre o fluxo no desktop (1280 px): prints de cada tela e quadros do GIF. */
 async function fluxoDesktop(browser: Browser): Promise<void> {
-  const contexto = await browser.newContext({ viewport: { width: 1280, height: 760 }, baseURL: URL_BASE, locale: 'pt-BR', colorScheme: 'light', reducedMotion: 'reduce' })
+  const contexto = await browser.newContext({ viewport: { width: 1280, height: 760 }, baseURL: URL_BASE, locale: 'pt-BR', reducedMotion: 'reduce' })
   const page = await contexto.newPage()
 
   await page.goto('/')
@@ -156,7 +156,7 @@ async function fluxoDesktop(browser: Browser): Promise<void> {
 
 /** Telas no celular (390 px de largura, escala 2 para o texto ficar nítido). */
 async function telasCelular(browser: Browser): Promise<void> {
-  const contexto = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, baseURL: URL_BASE, locale: 'pt-BR', colorScheme: 'light' })
+  const contexto = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, baseURL: URL_BASE, locale: 'pt-BR' })
   const page = await contexto.newPage()
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Painel' })).toBeVisible()
