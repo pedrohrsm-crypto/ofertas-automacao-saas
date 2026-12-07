@@ -59,6 +59,7 @@ O escopo, a fronteira e o aceite estão em `docs/gestao/briefs/V0-visual-base.md
   guarda de nome de modelo do CI (`.github/workflows/ci.yml`) verde.
 
 ## 3. Regras que valem para todas as frentes
+- Prints de evidência de cada frente em `docs/gestao/redesign/prints-v<n>/`, citados no PR (a API REST não anexa arquivo ao PR).
 - Nenhum teste removido, pulado ou enfraquecido; e2e muda só seletor e texto que mudaram.
 - Contraste AA, foco visível, 360 px e 1280 px, tema claro e escuro.
 - Nenhuma imagem, logo ou marca de terceiros; nenhum nome de cliente, plataforma de freelance ou modelo de IA.

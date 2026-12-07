@@ -6,10 +6,10 @@
 | Coluna | Itens |
 |---|---|
 | Opções | — (redesign: plano em `docs/gestao/redesign/PLANO.md`, guia em `docs/GUIA_VISUAL.md`) |
-| Pronta para começar | #29 V0 fundação visual · #30 V1 painel · #31 V2 ofertas e canais · #32 V3 prints e README (em sequência, WIP 1) |
-| Execução (WIP 1) | — |
+| Pronta para começar | #31 V2 ofertas e canais · #32 V3 prints e README (em sequência, WIP 1) |
+| Execução (WIP 1) | #30 V1 painel, agendamentos e histórico |
 | Integração | — |
-| Concluída | Base · #1 stack · #14 atribuição (PR #16) · #6 esqueleto + #15 guarda de commit (PR #13) · #18 template sem nome de modelo + guarda (PR #19) · #7 ofertas-ia (PR #17, `8e53b47`) · #8 canais-fila (PR #20, `9a9f73a`) · #9 painel (PR #21, `b6aebb7`) · #10 readme-demo (PR #24, `a929067`) · #22 e #25 guardas de grep · **M0 em 04-Dez, M1 e M2 em 05-Dez** |
+| Concluída | **Redesign:** #29 V0 fundação visual (PR #34, `2321370`) · Base · #1 stack · #14 atribuição (PR #16) · #6 esqueleto + #15 guarda de commit (PR #13) · #18 template sem nome de modelo + guarda (PR #19) · #7 ofertas-ia (PR #17, `8e53b47`) · #8 canais-fila (PR #20, `9a9f73a`) · #9 painel (PR #21, `b6aebb7`) · #10 readme-demo (PR #24, `a929067`) · #22 e #25 guardas de grep · **M0 em 04-Dez, M1 e M2 em 05-Dez** |
 | Entregue | Demo na Vercel: https://ofertas-automacao-saas.vercel.app (somente leitura, sem chaves) · aviso "MVP PRONTO" ao Maestro |
 
 ## Riscos abertos
