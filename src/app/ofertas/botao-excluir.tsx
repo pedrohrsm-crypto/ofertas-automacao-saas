@@ -1,5 +1,6 @@
 'use client'
 
+import { X } from 'lucide-react'
 import { useActionState } from 'react'
 import { excluirOfertaAction } from './acoes'
 
@@ -12,11 +13,12 @@ export function BotaoExcluir({ ofertaId }: { ofertaId: number }) {
       <form action={excluir} className="of-formulario">
         <p>Esta ação não pode ser desfeita. Ofertas com agendamentos ou histórico de envio não podem ser excluídas.</p>
         {estado.erro && (
-          <p role="alert" className="of-aviso of-aviso-erro">
-            {estado.erro}
+          <p role="alert" className="aviso aviso-erro">
+            <X strokeWidth={1.75} aria-hidden="true" />
+            <span>{estado.erro}</span>
           </p>
         )}
-        <button type="submit" className="of-botao of-botao-perigo" disabled={excluindo}>
+        <button type="submit" className="botao botao-perigo" disabled={excluindo}>
           {excluindo ? 'Excluindo…' : 'Confirmar exclusão'}
         </button>
       </form>
