@@ -125,6 +125,12 @@ tests/ e2e/       Vitest e Playwright
 
 O desenho das camadas, as pastas em detalhe e o diagrama de estados da fila estão em [`docs/arquitetura.md`](docs/arquitetura.md).
 
+## Competências
+
+**Principais:** Next.js · TypeScript · Automação de processos · Filas e agendamento de tarefas · Drizzle ORM
+
+**Também usadas:** IA generativa · Integração de APIs · SQLite · Vitest · Playwright
+
 ## Decisões técnicas
 
 - **Next.js (App Router) + TypeScript `strict`**: telas e server actions no mesmo projeto, validação com zod em toda entrada. Um back-end separado (Fastify + SPA) foi descartado: mais peças sem ganho para este escopo.
