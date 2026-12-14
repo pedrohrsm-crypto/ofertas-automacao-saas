@@ -212,7 +212,7 @@ async function principal(): Promise<void> {
   try {
     await esperarApp()
     // O campo de data nativo segue o idioma do PROCESSO do Chromium (só `--lang` e `locale` do contexto não bastam):
-    // sem estas variáveis ele sai em mm/dd/aaaa; com elas, em dd/mm/aaaa (visto no Chromium 158, #41).
+    // sem estas variáveis ele sai em mm/dd/aaaa; com elas, em dd/mm/aaaa (visto em 14-Dez-2026, Chromium 158, base edb1cb1, #41).
     browser = await chromium.launch({
       args: ['--lang=pt-BR'],
       env: { ...process.env, LANGUAGE: 'pt_BR:pt', LC_ALL: 'pt_BR.UTF-8', LANG: 'pt_BR.UTF-8' },
