@@ -88,6 +88,7 @@ async function fluxoDesktop(browser: Browser): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Painel' })).toBeVisible()
   await print(page, 'painel-1280.png')
   await quadro(page)
+  await printTemaClaro(page) // mesmo estado do seed, antes do fluxo: o par claro/escuro mostra a mesma tela
 
   await page.goto('/ofertas')
   await expect(page.getByRole('heading', { level: 1, name: 'Ofertas' })).toBeVisible()
@@ -175,17 +176,18 @@ async function telasCelular(browser: Browser): Promise<void> {
   await contexto.close()
 }
 
-/** Tema claro (o padrão é o escuro, A1): troca pelo alternador do cabeçalho, como faz quem usa o app. */
-async function temaClaro(browser: Browser): Promise<void> {
-  const contexto = await browser.newContext({ viewport: { width: 1280, height: 760 }, baseURL: URL_BASE, locale: 'pt-BR', reducedMotion: 'reduce' })
-  const page = await contexto.newPage()
-  await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Painel' })).toBeVisible()
+/**
+ * Tema claro (o padrão é o escuro, A1): troca pelo alternador do cabeçalho, como faz quem usa o app, captura e volta ao escuro.
+ * Roda logo depois de `painel-1280.png`, na mesma página e no mesmo estado do banco, para os dois prints do README
+ * mostrarem os mesmos números (#41).
+ */
+async function printTemaClaro(page: Page): Promise<void> {
   const alternador = page.getByRole('button', { name: 'Tema claro' })
   await alternador.click()
   await expect(alternador).toHaveAttribute('aria-pressed', 'true')
   await print(page, 'painel-1280-claro.png')
-  await contexto.close()
+  await alternador.click()
+  await expect(alternador).toHaveAttribute('aria-pressed', 'false')
 }
 
 function montarGif(): void {
@@ -209,11 +211,15 @@ async function principal(): Promise<void> {
   let browser: Browser | undefined
   try {
     await esperarApp()
-    browser = await chromium.launch({ args: ['--lang=pt-BR'] })
+    // O campo de data nativo segue o idioma do PROCESSO do Chromium (só `--lang` e `locale` do contexto não bastam):
+    // sem estas variáveis ele sai em mm/dd/aaaa; com elas, em dd/mm/aaaa (visto no Chromium 158, #41).
+    browser = await chromium.launch({
+      args: ['--lang=pt-BR'],
+      env: { ...process.env, LANGUAGE: 'pt_BR:pt', LC_ALL: 'pt_BR.UTF-8', LANG: 'pt_BR.UTF-8' },
+    })
     console.log('Capturas em docs/imagens/:')
     await fluxoDesktop(browser)
     await telasCelular(browser)
-    await temaClaro(browser)
     montarGif()
   } finally {
     await browser?.close()
