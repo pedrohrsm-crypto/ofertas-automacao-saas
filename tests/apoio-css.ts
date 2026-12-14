@@ -81,25 +81,31 @@ export function propriedades(corpo: string): string[] {
   let atual = ''
   let parenteses = 0
   let aspas = ''
+  let escapado = false
   let chaves = 0
+  let aninhada = -1 // posição da primeira `{` fora de aspas na declaração atual (regra aninhada), ou -1
   const fechar = () => {
     const texto = atual.trim()
+    const abre = aninhada === -1 ? -1 : aninhada - (atual.length - atual.trimStart().length)
     atual = ''
+    aninhada = -1
     if (texto === '') return
-    const dois = texto.indexOf(':')
-    const abre = texto.indexOf('{')
-    const fim = abre !== -1 && (dois === -1 || abre < dois) ? abre : dois
+    const fim = abre !== -1 ? abre : texto.indexOf(':')
     nomes.push((fim === -1 ? texto : texto.slice(0, fim)).trim().toLowerCase())
   }
   for (const c of semComentarios(corpo)) {
     atual += c
     if (aspas !== '') {
-      if (c === aspas) aspas = ''
+      if (escapado) escapado = false
+      else if (c === '\\') escapado = true
+      else if (c === aspas) aspas = ''
     } else if (c === '"' || c === "'") aspas = c
     else if (c === '(') parenteses += 1
     else if (c === ')') parenteses -= 1
-    else if (c === '{') chaves += 1
-    else if (c === '}') {
+    else if (c === '{') {
+      if (chaves === 0 && aninhada === -1) aninhada = atual.length - 1
+      chaves += 1
+    } else if (c === '}') {
       chaves -= 1
       if (chaves === 0 && parenteses === 0) fechar()
     } else if (c === ';' && parenteses === 0 && chaves === 0) {

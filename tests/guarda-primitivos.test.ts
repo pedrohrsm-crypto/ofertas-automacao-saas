@@ -152,6 +152,12 @@ describe('guarda dos primitivos: botão, aviso, campo e selo só em primitivos.c
     expect(propriedades('')).toEqual([])
   })
 
+  it('o leitor de propriedades respeita aspas escapadas e nomeia a regra aninhada pelo seletor, não pelo primeiro `:`', () => {
+    expect(propriedades('margin: 0; content: "\\""; color: red')).toEqual(['margin', 'content', 'color'])
+    expect(propriedades('width: 1rem; @media (min-width: 40rem) { width: auto }; color: red')).toEqual(['width', '@media (min-width: 40rem)', 'color'])
+    expect(propriedades('&:hover { color: red }')).toEqual(['&:hover'])
+  })
+
   it('só o caminho exato de `primitivos.css` tem a exceção', () => {
     expect(violacoes('src/app/primitivos.css', '.botao { color: var(--cor-texto) }')).toEqual([])
     expect(violacoes('src/app/ofertas/primitivos.css', '.botao { color: var(--cor-texto) }')).toHaveLength(1)
