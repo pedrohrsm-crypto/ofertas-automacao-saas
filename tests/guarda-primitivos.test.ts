@@ -29,7 +29,7 @@ export const PERMITIDAS: ReadonlyMap<string, string> = new Map([
 
 /** Propriedades de layout que um primitivo em contexto pode receber (lista fechada, #38). */
 const PROPRIEDADES_DE_LAYOUT =
-  /^(?:margin(?:-.+)?|width|min-width|max-width|height|min-height|max-height|inline-size|block-size|flex(?:-.+)?|order|align-self|justify-self|place-self|grid-area|grid-column(?:-.+)?|grid-row(?:-.+)?)$/
+  /^(?:margin(?:-.+)?|width|min-width|max-width|height|min-height|max-height|inline-size|block-size|flex|flex-grow|flex-shrink|flex-basis|order|align-self|justify-self|place-self|grid-area|grid-column|grid-column-start|grid-column-end|grid-row|grid-row-start|grid-row-end)$/
 
 /** Componentes do seletor (separados por combinador) que têm classe, na ordem; ignora `[data-theme='claro']`, `:root`, `html`. */
 function componentesComClasse(seletor: string): string[] {
@@ -136,6 +136,28 @@ describe('guarda dos primitivos: botão, aviso, campo e selo só em primitivos.c
       expect(violacoes('src/app/x.css', `.lista .botao { ${propriedade} }`)).toHaveLength(1)
     },
   )
+
+  it.each(['flex-direction: column', 'flex-wrap: wrap', 'flex-flow: row wrap', 'grid-column-gap: 1rem', 'grid-row-gap: 1rem'])(
+    'propriedade de contêiner não é layout de item e reprova em contexto (#41): %s',
+    (propriedade) => {
+      expect(violacoes('src/app/x.css', `.lista .botao { ${propriedade} }`)).toHaveLength(1)
+    },
+  )
+
+  it.each([
+    'flex: 1 1 12rem',
+    'flex-grow: 1',
+    'flex-shrink: 0',
+    'flex-basis: 10rem',
+    'grid-column: 1 / -1',
+    'grid-column-start: 2',
+    'grid-column-end: 4',
+    'grid-row: 2',
+    'grid-row-start: 1',
+    'grid-row-end: span 2',
+  ])('os nomes exatos de item de flex e grid seguem aceitos em contexto (#41): %s', (propriedade) => {
+    expect(violacoes('src/app/x.css', `.lista .botao { ${propriedade} }`)).toEqual([])
+  })
 
   it('atributo com ponto na frente do primitivo não o rebaixa a contexto', () => {
     expect(violacoes('src/app/x.css', '[href$=".pdf"] .botao { width: 100% }')).toHaveLength(1)

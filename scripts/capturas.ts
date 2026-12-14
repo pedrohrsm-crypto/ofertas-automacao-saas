@@ -41,7 +41,42 @@ function otimizarPng(arquivo: string): void {
   fs.renameSync(temporario, arquivo)
 }
 
+/** `font-size` computado do primeiro item do menu e o do token que o desktop usa (`--texto-corpo`), lidos no mesmo instante. */
+async function medirMenu(page: Page): Promise<{ atual: string | null; esperado: string; largura: number }> {
+  return page.evaluate(() => {
+    const sonda = document.createElement('span')
+    sonda.style.fontSize = 'var(--texto-corpo)'
+    document.body.appendChild(sonda)
+    const esperado = getComputedStyle(sonda).fontSize
+    sonda.remove()
+    const item = document.querySelector('.navegacao a')
+    return { atual: item === null ? null : getComputedStyle(item).fontSize, esperado, largura: window.innerWidth }
+  })
+}
+
+/**
+ * Print de 1280 px com o menu lateral no tamanho do desktop (16 px), nunca no do menu inferior do celular (12 px).
+ * Espera o estado estável e FALHA ALTO se o `font-size` de `.navegacao a` não for o do desktop (o par claro/escuro do
+ * painel já saiu com o menu em 12 px, #41: a captura sozinha não é confiável, então ela se confere).
+ */
+async function exigirMenuDesktop(page: Page, nome: string): Promise<void> {
+  await page.evaluate(() => document.fonts.ready)
+  try {
+    await expect.poll(async () => {
+      const m = await medirMenu(page)
+      return m.atual === m.esperado
+    }, { timeout: 5000, intervals: [100, 250, 500] }).toBe(true)
+  } catch (erro) {
+    const m = await medirMenu(page)
+    throw new Error(
+      `${nome}: o menu lateral não está no tamanho do desktop (font-size de .navegacao a = ${String(m.atual)}, esperado ${m.esperado}; janela de ${m.largura} px).`,
+      { cause: erro },
+    )
+  }
+}
+
 async function print(page: Page, nome: string, opcoes: { paginaInteira?: boolean } = {}): Promise<void> {
+  if ((page.viewportSize()?.width ?? 0) >= 1024) await exigirMenuDesktop(page, nome)
   const arquivo = path.join(SAIDA, nome)
   await page.screenshot({ path: arquivo, fullPage: opcoes.paginaInteira ?? true })
   otimizarPng(arquivo)
@@ -88,6 +123,7 @@ async function fluxoDesktop(browser: Browser): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Painel' })).toBeVisible()
   await print(page, 'painel-1280.png')
   await quadro(page)
+  await printTemaClaro(page) // mesmo estado do seed, antes do fluxo: o par claro/escuro mostra a mesma tela
 
   await page.goto('/ofertas')
   await expect(page.getByRole('heading', { level: 1, name: 'Ofertas' })).toBeVisible()
@@ -175,17 +211,18 @@ async function telasCelular(browser: Browser): Promise<void> {
   await contexto.close()
 }
 
-/** Tema claro (o padrão é o escuro, A1): troca pelo alternador do cabeçalho, como faz quem usa o app. */
-async function temaClaro(browser: Browser): Promise<void> {
-  const contexto = await browser.newContext({ viewport: { width: 1280, height: 760 }, baseURL: URL_BASE, locale: 'pt-BR', reducedMotion: 'reduce' })
-  const page = await contexto.newPage()
-  await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Painel' })).toBeVisible()
+/**
+ * Tema claro (o padrão é o escuro, A1): troca pelo alternador do cabeçalho, como faz quem usa o app, captura e volta ao escuro.
+ * Roda logo depois de `painel-1280.png`, na mesma página e no mesmo estado do banco, para os dois prints do README
+ * mostrarem os mesmos números (#41).
+ */
+async function printTemaClaro(page: Page): Promise<void> {
   const alternador = page.getByRole('button', { name: 'Tema claro' })
   await alternador.click()
   await expect(alternador).toHaveAttribute('aria-pressed', 'true')
   await print(page, 'painel-1280-claro.png')
-  await contexto.close()
+  await alternador.click()
+  await expect(alternador).toHaveAttribute('aria-pressed', 'false')
 }
 
 function montarGif(): void {
@@ -209,11 +246,17 @@ async function principal(): Promise<void> {
   let browser: Browser | undefined
   try {
     await esperarApp()
-    browser = await chromium.launch({ args: ['--lang=pt-BR'] })
+    // O campo de data nativo precisa de DUAS coisas para sair em dd/mm/aaaa (medido em 14-Dez-2026, Chromium de
+    // /opt/pw-browsers, #41): o idioma do PROCESSO (LANGUAGE/LC_ALL/LANG + `--lang`) e `channel: 'chromium'` (o novo
+    // headless, com a interface localizada). Só as variáveis, sem `channel`, dão dd/mm/yyyy; só o `channel`, mm/dd/yyyy.
+    browser = await chromium.launch({
+      channel: 'chromium',
+      args: ['--lang=pt-BR'],
+      env: { ...process.env, LANGUAGE: 'pt_BR:pt', LC_ALL: 'pt_BR.UTF-8', LANG: 'pt_BR.UTF-8' },
+    })
     console.log('Capturas em docs/imagens/:')
     await fluxoDesktop(browser)
     await telasCelular(browser)
-    await temaClaro(browser)
     montarGif()
   } finally {
     await browser?.close()

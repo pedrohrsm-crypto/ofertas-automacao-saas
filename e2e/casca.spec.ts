@@ -155,6 +155,91 @@ test.describe('casca e navegação', () => {
     expect(familia).toMatch(/mono/i)
   })
 
+  test.describe('cabeçalho no celular de 390 × 844 (#41)', () => {
+    test.use({ viewport: { width: 390, height: 844 } })
+
+    test('ocupa no máximo 12% da altura da janela, com selo e medidor visíveis e alvos de 44 px', async ({ page }) => {
+      await page.goto('/')
+      const cabecalho = page.getByRole('banner')
+      const selo = cabecalho.getByText('Modo demonstração: IA e canais simulados')
+      const medidor = cabecalho.getByText(/^hoje: \d+ de \d+$/)
+      await expect(selo).toBeVisible()
+      await expect(medidor).toBeVisible()
+      expect((await medidor.evaluate((el) => getComputedStyle(el).fontFamily))).toMatch(/mono/i)
+      const caixa = (await cabecalho.boundingBox())!
+      expect(caixa.height, 'altura do cabeçalho').toBeLessThanOrEqual(0.12 * 844)
+      for (const alvo of [cabecalho.getByRole('link', { name: 'Ofertas Automação' }), cabecalho.getByRole('button', { name: 'Tema claro' })]) {
+        expect((await alvo.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      }
+      for (const texto of [selo, medidor, cabecalho.getByRole('button', { name: 'Tema claro' })]) {
+        expect(await texto.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14)
+      }
+    })
+  })
+
+  for (const [largura, altura] of [[360, 740], [390, 844]] as const) {
+    test.describe(`alvos de toque do cabeçalho no celular de ${largura} × ${altura} (#41)`, () => {
+      test.use({ viewport: { width: largura, height: altura } })
+
+      test('marca e alternador têm a caixa inteira na janela e nenhum vizinho cobre o centro nem as bordas', async ({ page }) => {
+        await page.goto('/')
+        const cabecalho = page.getByRole('banner')
+        for (const [nome, alvo] of [
+          ['marca', cabecalho.getByRole('link', { name: 'Ofertas Automação' })],
+          ['alternador', cabecalho.getByRole('button', { name: 'Tema claro' })],
+        ] as const) {
+          await expect(alvo).toBeVisible()
+          const caixa = (await alvo.boundingBox())!
+          expect(caixa.y, `${nome}: topo da caixa dentro da janela`).toBeGreaterThanOrEqual(0)
+          expect(caixa.x, `${nome}: esquerda da caixa dentro da janela`).toBeGreaterThanOrEqual(0)
+          expect(caixa.x + caixa.width, `${nome}: direita da caixa dentro da janela`).toBeLessThanOrEqual(largura)
+          expect(caixa.height, `${nome}: altura do alvo`).toBeGreaterThanOrEqual(44)
+          // Centro e o meio de cada borda, 2 px para dentro (os cantos de um botão arredondado não contam).
+          const pontos = [
+            ['centro', caixa.x + caixa.width / 2, caixa.y + caixa.height / 2],
+            ['borda de cima', caixa.x + caixa.width / 2, caixa.y + 2],
+            ['borda de baixo', caixa.x + caixa.width / 2, caixa.y + caixa.height - 2],
+            ['borda da esquerda', caixa.x + 2, caixa.y + caixa.height / 2],
+            ['borda da direita', caixa.x + caixa.width - 2, caixa.y + caixa.height / 2],
+          ] as const
+          for (const [ponto, x, y] of pontos) {
+            const quem = await alvo.evaluate(
+              (el, [px, py]: [number, number]) => {
+                const achado = document.elementFromPoint(px, py)
+                return achado !== null && (achado === el || el.contains(achado)) ? 'o próprio alvo' : `${achado?.tagName}.${achado?.className}`
+              },
+              [x, y] as [number, number],
+            )
+            expect(quem, `${nome}: o que está em ${ponto} (${x.toFixed(0)}, ${y.toFixed(0)})`).toBe('o próprio alvo')
+          }
+        }
+      })
+
+      test('o anel de foco da marca e do alternador cabe na janela e não cobre o texto vizinho', async ({ page }) => {
+        await page.goto('/')
+        const cabecalho = page.getByRole('banner')
+        const texto = [cabecalho.getByText(/^hoje: \d+ de \d+$/), cabecalho.getByText('Modo demonstração: IA e canais simulados')]
+        for (const alvo of [cabecalho.getByRole('link', { name: 'Ofertas Automação' }), cabecalho.getByRole('button', { name: 'Tema claro' })]) {
+          await alvo.focus()
+          const anel = await alvo.evaluate((el) => {
+            const estilo = getComputedStyle(el)
+            const caixa = el.getBoundingClientRect()
+            const fora = parseFloat(estilo.outlineWidth) + parseFloat(estilo.outlineOffset)
+            return { topo: caixa.top - fora, esquerda: caixa.left - fora, direita: caixa.right + fora, base: caixa.bottom + fora }
+          })
+          expect(anel.topo, 'anel: topo na janela').toBeGreaterThanOrEqual(0)
+          expect(anel.esquerda, 'anel: esquerda na janela').toBeGreaterThanOrEqual(0)
+          expect(anel.direita, 'anel: direita na janela').toBeLessThanOrEqual(largura)
+          for (const vizinho of texto) {
+            const t = (await vizinho.boundingBox())!
+            const cruza = anel.esquerda < t.x + t.width && anel.direita > t.x && anel.topo < t.y + t.height && anel.base > t.y
+            expect(cruza, 'o anel não pode riscar o texto do medidor nem do selo').toBe(false)
+          }
+        }
+      })
+    })
+  }
+
   test('o título da tela usa a fonte de títulos e o corpo usa a de interface (fontes do próprio site)', async ({ page }) => {
     const pedidosExternos: string[] = []
     page.on('request', (pedido) => {

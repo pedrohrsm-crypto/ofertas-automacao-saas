@@ -213,3 +213,17 @@ test('telas do painel em qualquer largura: sem rolagem horizontal e com o conte�
   await expect(page.getByLabel('Canal de ofertas (demo)')).toBeVisible()
   await semRolagemHorizontal(page)
 })
+
+test.describe('histórico em 1280 px (#41)', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('o destino mascarado do canal não quebra no meio: ocupa uma linha só em todas as linhas', async ({ page }) => {
+    await page.goto('/historico')
+    const destinos = page.locator('td[data-rotulo="Canal"] .mono')
+    expect(await destinos.count()).toBeGreaterThan(0)
+    const trechos = await destinos.evaluateAll((els) => els.map((el) => ({ texto: el.textContent, linhas: el.getClientRects().length })))
+    for (const { texto, linhas } of trechos) expect(linhas, `destino "${texto}" em mais de uma linha`).toBe(1)
+    // O telefone mascarado do seed é o caso que quebrava ("+55" / "11 9****-0000").
+    await expect(page.getByText('+55 11 9****-0000').first()).toBeVisible()
+  })
+})
