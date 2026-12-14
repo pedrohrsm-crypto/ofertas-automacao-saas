@@ -155,6 +155,28 @@ test.describe('casca e navegação', () => {
     expect(familia).toMatch(/mono/i)
   })
 
+  test.describe('cabeçalho no celular de 390 × 844 (#41)', () => {
+    test.use({ viewport: { width: 390, height: 844 } })
+
+    test('ocupa no máximo 12% da altura da janela, com selo e medidor visíveis e alvos de 44 px', async ({ page }) => {
+      await page.goto('/')
+      const cabecalho = page.getByRole('banner')
+      const selo = cabecalho.getByText('Modo demonstração: IA e canais simulados')
+      const medidor = cabecalho.getByText(/^hoje: \d+ de \d+$/)
+      await expect(selo).toBeVisible()
+      await expect(medidor).toBeVisible()
+      expect((await medidor.evaluate((el) => getComputedStyle(el).fontFamily))).toMatch(/mono/i)
+      const caixa = (await cabecalho.boundingBox())!
+      expect(caixa.height, 'altura do cabeçalho').toBeLessThanOrEqual(0.12 * 844)
+      for (const alvo of [cabecalho.getByRole('link', { name: 'Ofertas Automação' }), cabecalho.getByRole('button', { name: 'Tema claro' })]) {
+        expect((await alvo.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      }
+      for (const texto of [selo, medidor, cabecalho.getByRole('button', { name: 'Tema claro' })]) {
+        expect(await texto.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14)
+      }
+    })
+  })
+
   test('o título da tela usa a fonte de títulos e o corpo usa a de interface (fontes do próprio site)', async ({ page }) => {
     const pedidosExternos: string[] = []
     page.on('request', (pedido) => {
