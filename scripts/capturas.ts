@@ -211,9 +211,11 @@ async function principal(): Promise<void> {
   let browser: Browser | undefined
   try {
     await esperarApp()
-    // O campo de data nativo segue o idioma do PROCESSO do Chromium (só `--lang` e `locale` do contexto não bastam):
-    // sem estas variáveis ele sai em mm/dd/aaaa; com elas, em dd/mm/aaaa (visto em 14-Dez-2026, Chromium 158, base edb1cb1, #41).
+    // O campo de data nativo precisa de DUAS coisas para sair em dd/mm/aaaa (medido em 14-Dez-2026, Chromium de
+    // /opt/pw-browsers, #41): o idioma do PROCESSO (LANGUAGE/LC_ALL/LANG + `--lang`) e `channel: 'chromium'` (o novo
+    // headless, com a interface localizada). Só as variáveis, sem `channel`, dão dd/mm/yyyy; só o `channel`, mm/dd/yyyy.
     browser = await chromium.launch({
+      channel: 'chromium',
       args: ['--lang=pt-BR'],
       env: { ...process.env, LANGUAGE: 'pt_BR:pt', LC_ALL: 'pt_BR.UTF-8', LANG: 'pt_BR.UTF-8' },
     })
