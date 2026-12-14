@@ -156,6 +156,11 @@
   white-space: nowrap;
 }
 
+/* O destino mascarado (telefone ou @canal) não quebra no meio; se faltar espaço, vai inteiro para a linha de baixo. */
+.tabela-historico .historico-destino {
+  white-space: nowrap;
+}
+
 .painel-paginacao {
   display: flex;
   flex-wrap: wrap;

@@ -101,7 +101,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
                         {item.canalNome}
                         <br />
                         <span className="texto-apoio texto-pequeno">
-                          {ROTULOS_CANAL[item.canalTipo]} · <span className="mono">{item.destinoMascarado}</span>
+                          {ROTULOS_CANAL[item.canalTipo]} · <span className="mono historico-destino">{item.destinoMascarado}</span>
                         </span>
                       </td>
                       <td data-rotulo="Resultado">
