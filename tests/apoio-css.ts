@@ -71,6 +71,46 @@ export function declaracoes(corpo: string): Map<string, string> {
   return mapa
 }
 
+/**
+ * Nomes de TODAS as propriedades declaradas no corpo de um bloco (minúsculas, na ordem; inclui `--*`).
+ * Respeita `;` dentro de `url(...)`, parênteses e aspas. Uma regra aninhada (`&:hover { ... }`) entra com o texto
+ * antes da `{` como nome, para quem confere uma lista fechada reprovar em vez de não ver.
+ */
+export function propriedades(corpo: string): string[] {
+  const nomes: string[] = []
+  let atual = ''
+  let parenteses = 0
+  let aspas = ''
+  let chaves = 0
+  const fechar = () => {
+    const texto = atual.trim()
+    atual = ''
+    if (texto === '') return
+    const dois = texto.indexOf(':')
+    const abre = texto.indexOf('{')
+    const fim = abre !== -1 && (dois === -1 || abre < dois) ? abre : dois
+    nomes.push((fim === -1 ? texto : texto.slice(0, fim)).trim().toLowerCase())
+  }
+  for (const c of semComentarios(corpo)) {
+    atual += c
+    if (aspas !== '') {
+      if (c === aspas) aspas = ''
+    } else if (c === '"' || c === "'") aspas = c
+    else if (c === '(') parenteses += 1
+    else if (c === ')') parenteses -= 1
+    else if (c === '{') chaves += 1
+    else if (c === '}') {
+      chaves -= 1
+      if (chaves === 0 && parenteses === 0) fechar()
+    } else if (c === ';' && parenteses === 0 && chaves === 0) {
+      atual = atual.slice(0, -1)
+      fechar()
+    }
+  }
+  fechar()
+  return nomes
+}
+
 const PALAVRAS_DE_COR = 'white|black|red|green|blue|yellow|orange|purple|pink|brown|gray|grey|cyan|magenta|silver|gold|maroon|navy|teal|olive|lime|aqua|fuchsia|coral|salmon|tomato|crimson|indigo|violet|beige|ivory'
 const COR_LITERAL = new RegExp(`#[0-9a-fA-F]{3,8}\\b|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\\(|(?<=[:\\s(,])(?:${PALAVRAS_DE_COR})(?=[\\s;,)]|$)`, 'gi')
 
