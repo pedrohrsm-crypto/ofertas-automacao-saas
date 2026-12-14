@@ -41,7 +41,42 @@ function otimizarPng(arquivo: string): void {
   fs.renameSync(temporario, arquivo)
 }
 
+/** `font-size` computado do primeiro item do menu e o do token que o desktop usa (`--texto-corpo`), lidos no mesmo instante. */
+async function medirMenu(page: Page): Promise<{ atual: string | null; esperado: string; largura: number }> {
+  return page.evaluate(() => {
+    const sonda = document.createElement('span')
+    sonda.style.fontSize = 'var(--texto-corpo)'
+    document.body.appendChild(sonda)
+    const esperado = getComputedStyle(sonda).fontSize
+    sonda.remove()
+    const item = document.querySelector('.navegacao a')
+    return { atual: item === null ? null : getComputedStyle(item).fontSize, esperado, largura: window.innerWidth }
+  })
+}
+
+/**
+ * Print de 1280 px com o menu lateral no tamanho do desktop (16 px), nunca no do menu inferior do celular (12 px).
+ * Espera o estado estável e FALHA ALTO se o `font-size` de `.navegacao a` não for o do desktop (o par claro/escuro do
+ * painel já saiu com o menu em 12 px, #41: a captura sozinha não é confiável, então ela se confere).
+ */
+async function exigirMenuDesktop(page: Page, nome: string): Promise<void> {
+  await page.evaluate(() => document.fonts.ready)
+  try {
+    await expect.poll(async () => {
+      const m = await medirMenu(page)
+      return m.atual === m.esperado
+    }, { timeout: 5000, intervals: [100, 250, 500] }).toBe(true)
+  } catch (erro) {
+    const m = await medirMenu(page)
+    throw new Error(
+      `${nome}: o menu lateral não está no tamanho do desktop (font-size de .navegacao a = ${String(m.atual)}, esperado ${m.esperado}; janela de ${m.largura} px).`,
+      { cause: erro },
+    )
+  }
+}
+
 async function print(page: Page, nome: string, opcoes: { paginaInteira?: boolean } = {}): Promise<void> {
+  if ((page.viewportSize()?.width ?? 0) >= 1024) await exigirMenuDesktop(page, nome)
   const arquivo = path.join(SAIDA, nome)
   await page.screenshot({ path: arquivo, fullPage: opcoes.paginaInteira ?? true })
   otimizarPng(arquivo)
